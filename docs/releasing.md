@@ -32,7 +32,8 @@ The workflow auto-selects the path based on whether `NPM_TOKEN` is present.
    npm version <patch|minor|major> --no-git-tag-version
    ```
 
-   Then move the `## [Unreleased]` notes in `CHANGELOG.md` under the new
+   Set the same version in `server.json` (two places). Then move the
+   `## [Unreleased]` notes in `CHANGELOG.md` under the new
    `## [X.Y.Z] - YYYY-MM-DD` heading.
 
 3. Commit and push `main`:
@@ -42,7 +43,8 @@ The workflow auto-selects the path based on whether `NPM_TOKEN` is present.
    git push origin main
    ```
 
-4. Tag and push — this triggers the publish:
+4. Tag and push. This triggers the publish, and the workflow refuses a tag whose
+   commit is not on `main`:
 
    ```bash
    git tag -a vX.Y.Z -m "vX.Y.Z"
@@ -56,11 +58,8 @@ The workflow auto-selects the path based on whether `NPM_TOKEN` is present.
    npm view mcp-keycloak-admin version
    ```
 
-6. Publish the GitHub release notes:
-
-   ```bash
-   gh release create vX.Y.Z --generate-notes
-   ```
+The workflow then creates the GitHub Release from the matching `CHANGELOG.md`
+section.
 
 ## Versioning
 

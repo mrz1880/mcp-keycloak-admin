@@ -10,6 +10,7 @@ import { UpdateClientUseCase } from "../../application/clients/update-client.use
 import type { ClientSummary } from "../../domain/client/client-summary.js";
 import type { ClientUpdate } from "../../domain/client/new-client.js";
 import type { ClientRepository } from "../../domain/ports/client-repository.js";
+import type { ToolAccessPolicy } from "../../domain/policy/tool-access-policy.js";
 import { ToolLevel } from "../../domain/policy/tool-level.js";
 import { ClientId } from "../../domain/shared/client-id.js";
 import type { ConfirmerFactory } from "./confirmation/confirmer-factory.js";
@@ -18,6 +19,7 @@ import { type ToolDefinition, textResult } from "./tool-definition.js";
 export interface ClientToolDeps {
   readonly clientRepository: ClientRepository;
   readonly confirmers: ConfirmerFactory;
+  readonly accessPolicy: ToolAccessPolicy;
 }
 
 function serializeClient(client: ClientSummary): Record<string, unknown> {
@@ -98,7 +100,8 @@ function getClientSecretTool(deps: ClientToolDeps): ToolDefinition {
     description:
       "Read the current secret of a confidential (non-public) realm client. Read-only " +
       "and idempotent; it does not change the secret. By default the secret is returned " +
-      "masked; pass reveal=true to return the plaintext value. Use keycloak_client_get " +
+      "masked; pass reveal=true to return the plaintext value (refused when the " +
+      "server is in read-only mode). Use keycloak_client_get " +
       "to confirm a client is confidential first, and keycloak_client_regenerate_secret " +
       'to rotate it. Returns the (masked or plaintext) secret string, or "Client not ' +
       'found." when no client matches.',
@@ -126,6 +129,9 @@ function getClientSecretTool(deps: ClientToolDeps): ToolDefinition {
       idempotentHint: true,
     },
     async handler(args) {
+      if (args.reveal === true && !deps.accessPolicy.allowsRevealingSecrets()) {
+        return textResult("Not revealed: the server is in read-only mode.");
+      }
       const secret = await new GetClientSecretUseCase(
         deps.clientRepository,
       ).execute(ClientId.fromString(String(args.clientId)));

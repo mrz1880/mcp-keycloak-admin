@@ -4,7 +4,9 @@ export class Password {
   private constructor(private readonly value: string) {}
 
   static fromString(value: string): Password {
-    return new Password(ensureNonBlank(value, "Password"));
+    // Checked, but kept as typed: a trimmed password is a different password.
+    ensureNonBlank(value, "Password");
+    return new Password(value);
   }
 
   reveal(): string {

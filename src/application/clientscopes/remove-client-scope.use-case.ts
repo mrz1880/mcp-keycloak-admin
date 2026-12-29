@@ -40,7 +40,7 @@ export class RemoveClientScopeUseCase {
         "to its tokens.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { removed: false, reason: "Operation not confirmed" };
+      return { removed: false, reason: operation.refusalReason() };
     }
 
     await this.scopes.removeDefaultScope(client.uuid, scope.id);

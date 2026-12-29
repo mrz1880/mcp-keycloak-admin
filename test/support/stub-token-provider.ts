@@ -17,4 +17,8 @@ export class StubTokenProvider implements TokenProvider {
       AccessToken.issue(this.tokens[index] ?? "test-token", 9_999_999_999_999),
     );
   }
+
+  discard(): void {
+    // Every call already moves on to the next token.
+  }
 }

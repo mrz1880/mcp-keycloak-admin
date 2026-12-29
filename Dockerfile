@@ -12,6 +12,8 @@ ENV NODE_ENV=production
 ENV HUSKY=0
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# No scripts: "prepare" runs husky, a dev dependency that is absent here.
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY --from=build /app/dist ./dist
+USER node
 ENTRYPOINT ["node", "dist/index.js"]

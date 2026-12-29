@@ -40,6 +40,12 @@ export class InMemoryGroupRepository implements GroupRepository {
     return Promise.resolve(this.groups);
   }
 
+  findById(id: GroupId): Promise<Group | null> {
+    return Promise.resolve(
+      this.groups.find((group) => group.id.equals(id)) ?? null,
+    );
+  }
+
   create(name: GroupName): Promise<void> {
     this.created.push(name.toString());
     return Promise.resolve();

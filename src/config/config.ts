@@ -1,10 +1,24 @@
 import { z } from "zod";
 
+/** Unknown values stop the server: a guardrail must never be off by mistake. */
+const readOnlySchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.enum(["true", "false", ""]));
+
+/** Blank means "no allow-list"; separators alone are a mistake, not a choice. */
+const allowedRealmsSchema = z
+  .string()
+  .refine((raw) => raw.trim() === "" || parseRealms(raw).length > 0, {
+    message: "names no realm",
+  });
+
 const baseSchema = z.object({
   KEYCLOAK_BASE_URL: z.string().min(1),
   KEYCLOAK_REALM: z.string().min(1),
-  READ_ONLY: z.string().optional(),
-  ALLOWED_REALMS: z.string().optional(),
+  READ_ONLY: readOnlySchema.optional(),
+  ALLOWED_REALMS: allowedRealmsSchema.optional(),
 });
 
 const authSchema = z.discriminatedUnion("AUTH_MODE", [

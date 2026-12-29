@@ -7,6 +7,7 @@ import type { IdentityProviderRepository } from "../../domain/ports/identity-pro
 import { IdpAlias } from "../../domain/shared/idp-alias.js";
 import type { KeycloakAdminClient } from "./admin-client.js";
 import { KeycloakError } from "./errors.js";
+import { pathSegment } from "./path-segment.js";
 
 interface KeycloakIdp {
   readonly alias: string;
@@ -43,7 +44,7 @@ export class KeycloakIdentityProviderRepository implements IdentityProviderRepos
   async find(alias: IdpAlias): Promise<IdentityProvider | null> {
     try {
       const raw = await this.client.getJson<KeycloakIdp>(
-        `/identity-provider/instances/${alias.toString()}`,
+        `/identity-provider/instances/${pathSegment(alias.toString())}`,
       );
       return toIdp(raw);
     } catch (error) {
@@ -65,13 +66,13 @@ export class KeycloakIdentityProviderRepository implements IdentityProviderRepos
 
   delete(alias: IdpAlias): Promise<void> {
     return this.client.delete(
-      `/identity-provider/instances/${alias.toString()}`,
+      `/identity-provider/instances/${pathSegment(alias.toString())}`,
     );
   }
 
   async listMappers(alias: IdpAlias): Promise<IdpMapper[]> {
     const raw = await this.client.getJson<KeycloakIdpMapper[]>(
-      `/identity-provider/instances/${alias.toString()}/mappers`,
+      `/identity-provider/instances/${pathSegment(alias.toString())}/mappers`,
     );
     return raw.map((mapper) => ({
       id: mapper.id,

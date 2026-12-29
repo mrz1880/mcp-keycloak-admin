@@ -42,7 +42,7 @@ export class DeleteUserUseCase {
     );
 
     if (!(await this.confirmer.confirm(operation))) {
-      return { deleted: false, reason: "Operation not confirmed" };
+      return { deleted: false, reason: operation.refusalReason() };
     }
 
     await this.users.delete(input.id);

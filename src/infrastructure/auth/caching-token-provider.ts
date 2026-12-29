@@ -31,6 +31,13 @@ export class CachingTokenProvider implements TokenProvider {
     return this.inFlight;
   }
 
+  discard(rejected: AccessToken): void {
+    // A concurrent call may already have replaced it: keep the newer token.
+    if (this.cached === rejected) {
+      this.cached = null;
+    }
+  }
+
   private refresh(): Promise<AccessToken> {
     return this.fetchToken()
       .then((token) => {

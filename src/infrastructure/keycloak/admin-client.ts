@@ -107,6 +107,7 @@ export class KeycloakAdminClient {
     const response = await this.fetchFn(url, init);
 
     if (response.status === 401 && attempt === 0) {
+      this.tokens.discard(token);
       return this.sendUrl(method, url, body, attempt + 1);
     }
     if (!response.ok) {

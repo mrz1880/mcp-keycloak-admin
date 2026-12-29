@@ -29,11 +29,11 @@ interface KeycloakSession {
 export function toUser(raw: KeycloakUser): User {
   return {
     id: UserId.fromString(raw.id),
-    username: Username.fromString(raw.username),
+    username: Username.fromStored(raw.username),
     email:
       raw.email === undefined || raw.email === ""
         ? null
-        : Email.fromString(raw.email),
+        : Email.fromStored(raw.email),
     enabled: raw.enabled ?? false,
   };
 }

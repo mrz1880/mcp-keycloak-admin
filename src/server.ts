@@ -95,24 +95,35 @@ export function createServer(config: AppConfig): McpServer {
   const authorizationRepository = new KeycloakAuthorizationRepository(client);
   const confirmers = new McpConfirmerFactory(server);
 
+  const accessPolicy = ToolAccessPolicy.of(config.readOnly);
   const tools = filterTools(
     [
       ...buildUserTools({ userRepository, confirmers }),
-      ...buildRoleTools({ roleRepository, clientRepository, confirmers }),
-      ...buildClientTools({ clientRepository, confirmers }),
+      ...buildRoleTools({
+        userRepository,
+        roleRepository,
+        clientRepository,
+        confirmers,
+      }),
+      ...buildClientTools({ clientRepository, confirmers, accessPolicy }),
       ...buildClientScopeTools({
         clientRepository,
         clientScopeRepository,
         confirmers,
       }),
-      ...buildGroupTools({ groupRepository, roleRepository, confirmers }),
+      ...buildGroupTools({
+        userRepository,
+        groupRepository,
+        roleRepository,
+        confirmers,
+      }),
       ...buildIdpTools({ identityProviderRepository, confirmers }),
       ...buildFederationTools({ federationRepository }),
       ...buildAuthTools({ authenticationRepository, confirmers }),
       ...buildAuthzTools({ clientRepository, authorizationRepository }),
       ...buildEventRealmTools({ eventLog, realmInfo }),
     ],
-    ToolAccessPolicy.of(config.readOnly),
+    accessPolicy,
   );
   registerTools(server, tools);
 

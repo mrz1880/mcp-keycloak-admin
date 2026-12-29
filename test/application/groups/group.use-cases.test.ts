@@ -10,12 +10,15 @@ import { GroupId } from "../../../src/domain/shared/group-id.js";
 import { GroupName } from "../../../src/domain/shared/group-name.js";
 import { UserId } from "../../../src/domain/shared/user-id.js";
 import { InMemoryGroupRepository } from "../../support/in-memory-group-repository.js";
+import { InMemoryUserRepository } from "../../support/in-memory-user-repository.js";
 import { aGroup } from "../../support/groups.js";
+import { aUser } from "../../support/users.js";
 
 const GROUP = "a1a1a1a1-17b7-4035-95a5-237a748eec03";
 const USER = "93d199e4-17b7-4035-95a5-237a748eec03";
 const approve: Confirmer = { confirm: () => Promise.resolve(true) };
 const decline: Confirmer = { confirm: () => Promise.resolve(false) };
+const users = () => new InMemoryUserRepository([aUser()]);
 
 describe("group use cases", () => {
   it("lists groups", async () => {
@@ -40,7 +43,7 @@ describe("group use cases", () => {
   });
 
   it("deletes a group once confirmed", async () => {
-    const repo = new InMemoryGroupRepository();
+    const repo = new InMemoryGroupRepository([aGroup("staff")]);
     const result = await new DeleteGroupUseCase(repo, approve).execute(
       GroupId.fromString(GROUP),
     );
@@ -49,7 +52,7 @@ describe("group use cases", () => {
   });
 
   it("does not delete a group when declined", async () => {
-    const repo = new InMemoryGroupRepository();
+    const repo = new InMemoryGroupRepository([aGroup("staff")]);
     const result = await new DeleteGroupUseCase(repo, decline).execute(
       GroupId.fromString(GROUP),
     );
@@ -57,13 +60,57 @@ describe("group use cases", () => {
     expect(repo.deletedIds).toHaveLength(0);
   });
 
-  it("removes a member once confirmed", async () => {
+  it("names the group in the operation to confirm", async () => {
+    const repo = new InMemoryGroupRepository([aGroup("staff")]);
+    const result = await new DeleteGroupUseCase(repo, decline).execute(
+      GroupId.fromString(GROUP),
+    );
+    expect(result.reason).toContain("Delete group /staff");
+  });
+
+  it("does not delete a group that does not exist", async () => {
     const repo = new InMemoryGroupRepository();
-    const result = await new RemoveGroupMemberUseCase(repo, approve).execute({
+    const result = await new DeleteGroupUseCase(repo, approve).execute(
+      GroupId.fromString(GROUP),
+    );
+    expect(result).toEqual({ deleted: false, reason: "Group not found" });
+  });
+
+  it("removes a member once confirmed", async () => {
+    const repo = new InMemoryGroupRepository([aGroup("staff")]);
+    const result = await new RemoveGroupMemberUseCase(
+      users(),
+      repo,
+      approve,
+    ).execute({
       groupId: GroupId.fromString(GROUP),
       userId: UserId.fromString(USER),
     });
     expect(result.removed).toBe(true);
     expect(repo.removed[0]).toEqual({ groupId: GROUP, userId: USER });
+  });
+
+  it("does not remove a user who does not exist from a group", async () => {
+    const result = await new RemoveGroupMemberUseCase(
+      new InMemoryUserRepository(),
+      new InMemoryGroupRepository([aGroup("staff")]),
+      approve,
+    ).execute({
+      groupId: GroupId.fromString(GROUP),
+      userId: UserId.fromString(USER),
+    });
+    expect(result).toEqual({ removed: false, reason: "User not found" });
+  });
+
+  it("does not remove a member from a group that does not exist", async () => {
+    const result = await new RemoveGroupMemberUseCase(
+      users(),
+      new InMemoryGroupRepository(),
+      approve,
+    ).execute({
+      groupId: GroupId.fromString(GROUP),
+      userId: UserId.fromString(USER),
+    });
+    expect(result).toEqual({ removed: false, reason: "Group not found" });
   });
 });

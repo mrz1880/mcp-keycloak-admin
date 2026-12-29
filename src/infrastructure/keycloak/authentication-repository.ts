@@ -8,6 +8,7 @@ import type {
 } from "../../domain/authentication/authentication.js";
 import type { AuthenticationRepository } from "../../domain/ports/authentication-repository.js";
 import type { KeycloakAdminClient } from "./admin-client.js";
+import { pathSegment } from "./path-segment.js";
 
 interface KeycloakFlow {
   readonly id?: string;
@@ -159,10 +160,10 @@ export class KeycloakAuthenticationRepository implements AuthenticationRepositor
     enabled: boolean,
   ): Promise<void> {
     const current = await this.client.getJson<Record<string, unknown>>(
-      `/authentication/required-actions/${encodeURIComponent(alias)}`,
+      `/authentication/required-actions/${pathSegment(alias)}`,
     );
     await this.client.put(
-      `/authentication/required-actions/${encodeURIComponent(alias)}`,
+      `/authentication/required-actions/${pathSegment(alias)}`,
       { ...current, enabled },
     );
   }

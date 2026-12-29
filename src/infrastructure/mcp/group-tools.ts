@@ -11,6 +11,7 @@ import { RemoveGroupMemberUseCase } from "../../application/groups/remove-group-
 import type { Group } from "../../domain/group/group.js";
 import type { GroupRepository } from "../../domain/ports/group-repository.js";
 import type { RoleRepository } from "../../domain/ports/role-repository.js";
+import type { UserRepository } from "../../domain/ports/user-repository.js";
 import { ToolLevel } from "../../domain/policy/tool-level.js";
 import { GroupId } from "../../domain/shared/group-id.js";
 import { GroupName } from "../../domain/shared/group-name.js";
@@ -21,6 +22,7 @@ import type { ConfirmerFactory } from "./confirmation/confirmer-factory.js";
 import { type ToolDefinition, textResult } from "./tool-definition.js";
 
 export interface GroupToolDeps {
+  readonly userRepository: UserRepository;
   readonly groupRepository: GroupRepository;
   readonly roleRepository: RoleRepository;
   readonly confirmers: ConfirmerFactory;
@@ -158,6 +160,7 @@ function removeGroupMemberTool(deps: GroupToolDeps): ToolDefinition {
     async handler(args) {
       const confirmer = deps.confirmers.create(args.confirm === true);
       const result = await new RemoveGroupMemberUseCase(
+        deps.userRepository,
         deps.groupRepository,
         confirmer,
       ).execute({

@@ -11,12 +11,14 @@ import { InMemoryClientRepository } from "../../support/in-memory-client-reposit
 const UUID = "c0ffee00-1234-4035-95a5-237a748eec03";
 const approve: Confirmer = { confirm: () => Promise.resolve(true) };
 const confirmers: ConfirmerFactory = { create: () => approve };
+const accessPolicy = ToolAccessPolicy.of(false);
 
 describe("client tools", () => {
   it("keeps only read tools under the read-only policy", () => {
     const tools = buildClientTools({
       clientRepository: new InMemoryClientRepository(),
       confirmers,
+      accessPolicy,
     });
     expect(
       filterTools(tools, ToolAccessPolicy.of(true)).map((tool) => tool.name),
@@ -31,7 +33,11 @@ describe("client tools", () => {
     const repo = new InMemoryClientRepository([aClient("mcp-admin", UUID)], {
       [UUID]: "s3cr3t",
     });
-    const tools = buildClientTools({ clientRepository: repo, confirmers });
+    const tools = buildClientTools({
+      clientRepository: repo,
+      confirmers,
+      accessPolicy,
+    });
     const secretTool = tools.find(
       (tool) => tool.name === "keycloak_client_get_secret",
     );

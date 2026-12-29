@@ -20,4 +20,8 @@ describe("Username", () => {
       Username.fromString("jdupont").equals(Username.fromString("jdupont")),
     ).toBe(true);
   });
+
+  it("accepts whitespace in a username Keycloak already stores", () => {
+    expect(Username.fromStored("jane doe").toString()).toBe("jane doe");
+  });
 });

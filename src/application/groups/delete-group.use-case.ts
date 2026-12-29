@@ -21,7 +21,7 @@ export class DeleteGroupUseCase {
         "mapping it carries. This is irreversible.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { deleted: false, reason: "Operation not confirmed" };
+      return { deleted: false, reason: operation.refusalReason() };
     }
     await this.groups.delete(id);
     return { deleted: true };

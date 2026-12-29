@@ -5,6 +5,7 @@ import { RoleName } from "../../domain/shared/role-name.js";
 import type { UserId } from "../../domain/shared/user-id.js";
 import type { KeycloakAdminClient } from "./admin-client.js";
 import { KeycloakError } from "./errors.js";
+import { pathSegment } from "./path-segment.js";
 
 interface KeycloakRole {
   readonly id: string;
@@ -35,7 +36,7 @@ export class KeycloakRoleRepository implements RoleRepository {
   async findRealmRole(name: RoleName): Promise<Role | null> {
     try {
       const raw = await this.client.getJson<KeycloakRole>(
-        `/roles/${encodeURIComponent(name.toString())}`,
+        `/roles/${pathSegment(name.toString())}`,
       );
       return toRole(raw);
     } catch (error) {
@@ -79,7 +80,7 @@ export class KeycloakRoleRepository implements RoleRepository {
   ): Promise<Role | null> {
     try {
       const raw = await this.client.getJson<KeycloakRole>(
-        `/clients/${clientUuid.toString()}/roles/${encodeURIComponent(name.toString())}`,
+        `/clients/${clientUuid.toString()}/roles/${pathSegment(name.toString())}`,
       );
       return toRole(raw);
     } catch (error) {

@@ -28,7 +28,7 @@ export class RemoveGroupMemberUseCase {
       "The user loses every role and permission granted through this group.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { removed: false, reason: "Operation not confirmed" };
+      return { removed: false, reason: operation.refusalReason() };
     }
     await this.groups.removeMember(input.groupId, input.userId);
     return { removed: true };

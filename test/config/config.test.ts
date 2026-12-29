@@ -47,4 +47,31 @@ describe("loadConfig", () => {
     expect(config.readOnly).toBe(true);
     expect(config.allowedRealms).toEqual(["demo-realm", "master"]);
   });
+
+  it.each(["TRUE", " true ", "True"])("turns read-only on for %j", (value) => {
+    expect(
+      loadConfig({ ...serviceAccountEnv, READ_ONLY: value }).readOnly,
+    ).toBe(true);
+  });
+
+  it.each(["false", "FALSE", ""])("leaves read-only off for %j", (value) => {
+    expect(
+      loadConfig({ ...serviceAccountEnv, READ_ONLY: value }).readOnly,
+    ).toBe(false);
+  });
+
+  it.each(["1", "yes", "ture"])(
+    "refuses to start on the unknown read-only value %j",
+    (value) => {
+      expect(() =>
+        loadConfig({ ...serviceAccountEnv, READ_ONLY: value }),
+      ).toThrow(/READ_ONLY/);
+    },
+  );
+
+  it("refuses an allow-list that names no realm", () => {
+    expect(() =>
+      loadConfig({ ...serviceAccountEnv, ALLOWED_REALMS: " , " }),
+    ).toThrow(/ALLOWED_REALMS/);
+  });
 });

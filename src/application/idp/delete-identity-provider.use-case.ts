@@ -21,7 +21,7 @@ export class DeleteIdentityProviderUseCase {
         "it, and their federated links are removed. This is irreversible.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { deleted: false, reason: "Operation not confirmed" };
+      return { deleted: false, reason: operation.refusalReason() };
     }
     await this.idps.delete(alias);
     return { deleted: true };

@@ -20,4 +20,9 @@ export class DestructiveOperation {
   describe(): string {
     return `${this.summary}\n\n${this.impact}`;
   }
+
+  /** Why nothing happened, with the impact the user still has to approve. */
+  refusalReason(): string {
+    return `Operation not confirmed. ${this.describe()}`;
+  }
 }

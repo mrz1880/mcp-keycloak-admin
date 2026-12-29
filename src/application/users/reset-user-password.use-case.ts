@@ -36,7 +36,7 @@ export class ResetUserPasswordUseCase {
       }.`,
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { reset: false, reason: "Operation not confirmed" };
+      return { reset: false, reason: operation.refusalReason() };
     }
 
     await this.users.resetPassword(input.id, input.password, input.temporary);

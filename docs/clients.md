@@ -16,7 +16,7 @@ Fetch a client by its human-readable `clientId`.
 ## `keycloak_client_get_secret` [R]
 
 Read a confidential client's secret. **Masked by default** — pass `reveal: true`
-to return the raw value.
+to return the raw value. In `READ_ONLY` mode, `reveal` is refused.
 
 | Parameter  | Type    | Required | Description                            |
 | ---------- | ------- | -------- | -------------------------------------- |

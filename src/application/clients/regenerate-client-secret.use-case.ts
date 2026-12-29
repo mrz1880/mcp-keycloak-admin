@@ -28,7 +28,7 @@ export class RegenerateClientSecretUseCase {
         "it is updated with the new one.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { regenerated: false, reason: "Operation not confirmed" };
+      return { regenerated: false, reason: operation.refusalReason() };
     }
 
     const secret = await this.clients.regenerateSecret(client.uuid);

@@ -4,6 +4,30 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Identity provider aliases, role names and required-action aliases can no
+  longer climb out of their admin path with `../`. An alias could reach, and
+  delete, any other resource, including a realm outside `ALLOWED_REALMS`.
+- `READ_ONLY` accepts `true` and `false` in any case and refuses to start on any
+  other value; `READ_ONLY=TRUE` used to be ignored silently. `ALLOWED_REALMS`
+  made only of separators is refused too.
+- `keycloak_client_get_secret` refuses `reveal` in `READ_ONLY` mode.
+- The Docker image runs as the `node` user. CI actions are pinned to a commit,
+  and a release tag must point to a commit of `main`.
+- Upgrade `@modelcontextprotocol/sdk`, `zod` and vulnerable transitive packages.
+
+### Fixed
+
+- One user with an address such as `x@localhost` no longer makes user and group
+  listings fail, and can be read, deleted, logged out and reset.
+- An unconfirmed destructive operation returns its impact, as documented.
+- A token rejected by Keycloak is replaced before the retry.
+- Spaces around a new password are kept.
+- The Docker image builds again.
+
 ## [0.2.3] - 2026-06-26
 
 ### Added

@@ -22,4 +22,11 @@ describe("Email", () => {
       Email.fromString("a@b.com").equals(Email.fromString("A@B.com")),
     ).toBe(true);
   });
+
+  it.each(["mallory@localhost", '"a b"@example.com'])(
+    "accepts %j when Keycloak already stores it",
+    (stored) => {
+      expect(Email.fromStored(stored).toString()).toBe(stored);
+    },
+  );
 });

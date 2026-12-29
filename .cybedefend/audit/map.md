@@ -85,14 +85,9 @@ Roles: the operator (sets the environment), the MCP client (a person or the assi
 | workflow `release.yml`                         | who can push a v\* tag                               | publishes to npm, writes releases               | none in the repository, `release.yml:6`                                                                                                                       | ok: the tag must be on main (`.github/workflows/release.yml:27`)                                                                                                                   |
 | workflows `ci.yml`, `codeql.yml`               | any pull request                                     | builds and tests                                | `pull_request` trigger, no secret used (`ci.yml:6`)                                                                                                           | ok: no secret, no `pull_request_target`, no event text in a `run:` step                                                                                                            |
 
-## Notes, not findings
-
-- The approval text of keycloak_group_delete and keycloak_group_member_remove names ids only, and the role removals name the user by id: harder to check for the person who approves.
-- KEYCLOAK_BASE_URL accepts http:// for a remote host with no warning.
-
 ## Fixed on 2026-12-29
 
-Every finding and both leads of the audit; the proofs in test/security are now ordinary tests.
+Every finding and both leads of the audit; the proofs in test/security are now ordinary tests. The two notes (approval text naming ids only, plain http to a remote host) are fixed too.
 
 ## Baseline
 

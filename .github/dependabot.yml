@@ -4,6 +4,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Leaves time for a compromised release to be reported and withdrawn.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     groups:
       dev-dependencies:
@@ -14,3 +17,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Leaves time for a compromised release to be reported and withdrawn.
+    cooldown:
+      default-days: 7

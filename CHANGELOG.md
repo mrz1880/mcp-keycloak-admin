@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `keycloak_group_delete` names the group in the operation to confirm, and
   reports a group that does not exist instead of asking about it.
+- The server warns on stderr when `KEYCLOAK_BASE_URL` reaches a remote host
+  without TLS.
 
 ## [0.3.0] - 2026-12-29
 

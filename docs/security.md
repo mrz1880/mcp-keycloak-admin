@@ -37,6 +37,8 @@ This server administers Keycloak, so it is deliberately conservative.
 - The `Password` and `ClientSecret` value objects never expose their value
   through `toString()` / JSON serialization; revealing requires an explicit
   call.
+- A `KEYCLOAK_BASE_URL` in plain `http://` to another machine sends credentials
+  and tokens in clear: the server starts, and warns on stderr.
 - Access tokens and sensitive request bodies are kept out of logs.
 
 ## Keep your credentials out of version control

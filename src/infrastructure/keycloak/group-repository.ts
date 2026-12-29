@@ -6,6 +6,7 @@ import { GroupName } from "../../domain/shared/group-name.js";
 import type { UserId } from "../../domain/shared/user-id.js";
 import type { User } from "../../domain/user/user.js";
 import type { KeycloakAdminClient } from "./admin-client.js";
+import { KeycloakError } from "./errors.js";
 import { toUser } from "./user-repository.js";
 
 interface KeycloakGroup {
@@ -28,6 +29,19 @@ export class KeycloakGroupRepository implements GroupRepository {
   async list(): Promise<Group[]> {
     const raw = await this.client.list<KeycloakGroup>("/groups");
     return raw.map(toGroup);
+  }
+
+  async findById(id: GroupId): Promise<Group | null> {
+    try {
+      return toGroup(
+        await this.client.getJson<KeycloakGroup>(`/groups/${id.toString()}`),
+      );
+    } catch (error) {
+      if (error instanceof KeycloakError && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   create(name: GroupName): Promise<void> {

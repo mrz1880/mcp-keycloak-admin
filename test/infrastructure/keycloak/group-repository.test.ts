@@ -35,6 +35,20 @@ describe("KeycloakGroupRepository", () => {
     expect(groups[0]?.name.toString()).toBe("staff");
   });
 
+  it("finds a group by its id", async () => {
+    const { repo, fetch } = makeRepo([
+      jsonResponse({ id: GROUP, name: "staff", path: "/company/staff" }),
+    ]);
+    const group = await repo.findById(GroupId.fromString(GROUP));
+    expect(group?.path).toBe("/company/staff");
+    expect(fetch.requests[0]?.url).toContain(`/groups/${GROUP}`);
+  });
+
+  it("finds nothing when Keycloak does not know the group", async () => {
+    const { repo } = makeRepo([new Response("", { status: 404 })]);
+    expect(await repo.findById(GroupId.fromString(GROUP))).toBeNull();
+  });
+
   it("creates a group with a POST", async () => {
     const { repo, fetch } = makeRepo([new Response(null, { status: 201 })]);
     await repo.create(GroupName.fromString("staff"));

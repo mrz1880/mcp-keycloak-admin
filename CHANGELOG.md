@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- `keycloak_group_delete` names the group in the operation to confirm, and
+  reports a group that does not exist instead of asking about it.
+
 ## [0.3.0] - 2026-12-29
 
 Upgrade from any earlier version: this release closes a flaw that let one tool

@@ -15,8 +15,12 @@ export class DeleteGroupUseCase {
   ) {}
 
   async execute(id: GroupId): Promise<DeleteGroupResult> {
+    const group = await this.groups.findById(id);
+    if (group === null) {
+      return { deleted: false, reason: "Group not found" };
+    }
     const operation = DestructiveOperation.of(
-      `Delete group ${id.toString()}`,
+      `Delete group ${group.path}`,
       "Removes the group, its sub-groups, and every membership and role " +
         "mapping it carries. This is irreversible.",
     );

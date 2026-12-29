@@ -8,11 +8,15 @@ import type { Confirmer } from "../../../src/domain/ports/confirmer.js";
 import { RoleName } from "../../../src/domain/shared/role-name.js";
 import { UserId } from "../../../src/domain/shared/user-id.js";
 import { InMemoryRoleRepository } from "../../support/in-memory-role-repository.js";
+import { InMemoryUserRepository } from "../../support/in-memory-user-repository.js";
 import { aRole } from "../../support/roles.js";
+import { aUser } from "../../support/users.js";
 
 const ID = UserId.fromString("93d199e4-17b7-4035-95a5-237a748eec03");
 const approve: Confirmer = { confirm: () => Promise.resolve(true) };
 const decline: Confirmer = { confirm: () => Promise.resolve(false) };
+
+const users = () => new InMemoryUserRepository([aUser()]);
 
 describe("role use cases", () => {
   it("lists realm roles", async () => {
@@ -49,7 +53,11 @@ describe("role use cases", () => {
 
   it("removes a role once confirmed", async () => {
     const repo = new InMemoryRoleRepository([aRole("admin")]);
-    const result = await new UnassignUserRoleUseCase(repo, approve).execute({
+    const result = await new UnassignUserRoleUseCase(
+      users(),
+      repo,
+      approve,
+    ).execute({
       userId: ID,
       role: RoleName.fromString("admin"),
     });
@@ -59,11 +67,24 @@ describe("role use cases", () => {
 
   it("does not remove a role when declined", async () => {
     const repo = new InMemoryRoleRepository([aRole("admin")]);
-    const result = await new UnassignUserRoleUseCase(repo, decline).execute({
+    const result = await new UnassignUserRoleUseCase(
+      users(),
+      repo,
+      decline,
+    ).execute({
       userId: ID,
       role: RoleName.fromString("admin"),
     });
     expect(result.removed).toBe(false);
     expect(repo.removed).toHaveLength(0);
+  });
+
+  it("does not remove a role from a user who does not exist", async () => {
+    const result = await new UnassignUserRoleUseCase(
+      new InMemoryUserRepository(),
+      new InMemoryRoleRepository([aRole("admin")]),
+      approve,
+    ).execute({ userId: ID, role: RoleName.fromString("admin") });
+    expect(result).toEqual({ removed: false, reason: "User not found" });
   });
 });

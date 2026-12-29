@@ -11,7 +11,9 @@ import { UserId } from "../../../src/domain/shared/user-id.js";
 import { aClient } from "../../support/clients.js";
 import { InMemoryClientRepository } from "../../support/in-memory-client-repository.js";
 import { InMemoryRoleRepository } from "../../support/in-memory-role-repository.js";
+import { InMemoryUserRepository } from "../../support/in-memory-user-repository.js";
 import { aRole } from "../../support/roles.js";
+import { aUser } from "../../support/users.js";
 
 const UUID = "c0ffee00-1234-4035-95a5-237a748eec03";
 const USER = UserId.fromString("93d199e4-17b7-4035-95a5-237a748eec03");
@@ -19,6 +21,7 @@ const approve: Confirmer = { confirm: () => Promise.resolve(true) };
 const decline: Confirmer = { confirm: () => Promise.resolve(false) };
 
 const apiClient = () => new InMemoryClientRepository([aClient("api", UUID)]);
+const users = () => new InMemoryUserRepository([aUser()]);
 
 describe("client role use cases", () => {
   it("lists a known client's roles", async () => {
@@ -75,6 +78,7 @@ describe("client role use cases", () => {
   it("removes a client role once confirmed", async () => {
     const roles = new InMemoryRoleRepository([], [], [aRole("r")]);
     const result = await new UnassignClientRoleUseCase(
+      users(),
       apiClient(),
       roles,
       approve,
@@ -90,6 +94,7 @@ describe("client role use cases", () => {
   it("does not remove a client role when declined", async () => {
     const roles = new InMemoryRoleRepository([], [], [aRole("r")]);
     const result = await new UnassignClientRoleUseCase(
+      users(),
       apiClient(),
       roles,
       decline,
@@ -100,5 +105,19 @@ describe("client role use cases", () => {
     });
     expect(result.removed).toBe(false);
     expect(roles.clientRemoved).toHaveLength(0);
+  });
+
+  it("does not remove a client role from a user who does not exist", async () => {
+    const result = await new UnassignClientRoleUseCase(
+      new InMemoryUserRepository(),
+      apiClient(),
+      new InMemoryRoleRepository([], [], [aRole("r")]),
+      approve,
+    ).execute({
+      userId: USER,
+      clientId: ClientId.fromString("api"),
+      role: RoleName.fromString("r"),
+    });
+    expect(result).toEqual({ removed: false, reason: "User not found" });
   });
 });

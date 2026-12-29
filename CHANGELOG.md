@@ -12,6 +12,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `keycloak_group_delete` names the group in the operation to confirm, and
   reports a group that does not exist instead of asking about it.
+- `keycloak_group_member_remove`, `keycloak_user_role_unassign` and
+  `keycloak_user_client_role_unassign` name the user (and the group) in the
+  operation to confirm, and report the ones that do not exist.
 - The server warns on stderr when `KEYCLOAK_BASE_URL` reaches a remote host
   without TLS.
 

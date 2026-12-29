@@ -10,6 +10,7 @@ import { UnassignClientRoleUseCase } from "../../application/roles/unassign-clie
 import { UnassignUserRoleUseCase } from "../../application/roles/unassign-user-role.use-case.js";
 import type { ClientRepository } from "../../domain/ports/client-repository.js";
 import type { RoleRepository } from "../../domain/ports/role-repository.js";
+import type { UserRepository } from "../../domain/ports/user-repository.js";
 import { ToolLevel } from "../../domain/policy/tool-level.js";
 import type { Role } from "../../domain/role/role.js";
 import { ClientId } from "../../domain/shared/client-id.js";
@@ -19,6 +20,7 @@ import type { ConfirmerFactory } from "./confirmation/confirmer-factory.js";
 import { type ToolDefinition, textResult } from "./tool-definition.js";
 
 export interface RoleToolDeps {
+  readonly userRepository: UserRepository;
   readonly roleRepository: RoleRepository;
   readonly clientRepository: ClientRepository;
   readonly confirmers: ConfirmerFactory;
@@ -155,6 +157,7 @@ function unassignUserRoleTool(deps: RoleToolDeps): ToolDefinition {
     async handler(args) {
       const confirmer = deps.confirmers.create(args.confirm === true);
       const result = await new UnassignUserRoleUseCase(
+        deps.userRepository,
         deps.roleRepository,
         confirmer,
       ).execute({
@@ -329,6 +332,7 @@ function unassignClientRoleTool(deps: RoleToolDeps): ToolDefinition {
     async handler(args) {
       const confirmer = deps.confirmers.create(args.confirm === true);
       const result = await new UnassignClientRoleUseCase(
+        deps.userRepository,
         deps.clientRepository,
         deps.roleRepository,
         confirmer,

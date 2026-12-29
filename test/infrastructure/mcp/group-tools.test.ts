@@ -10,6 +10,7 @@ import {
 import { filterTools } from "../../../src/infrastructure/mcp/tool-registry.js";
 import { InMemoryGroupRepository } from "../../support/in-memory-group-repository.js";
 import { InMemoryRoleRepository } from "../../support/in-memory-role-repository.js";
+import { InMemoryUserRepository } from "../../support/in-memory-user-repository.js";
 import { aRole } from "../../support/roles.js";
 
 const approve: Confirmer = { confirm: () => Promise.resolve(true) };
@@ -17,6 +18,7 @@ const confirmers: ConfirmerFactory = { create: () => approve };
 
 function deps(overrides: Partial<GroupToolDeps> = {}): GroupToolDeps {
   return {
+    userRepository: new InMemoryUserRepository(),
     groupRepository: new InMemoryGroupRepository(),
     roleRepository: new InMemoryRoleRepository(),
     confirmers,

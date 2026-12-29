@@ -176,6 +176,34 @@ it.each([
   expect(await callTool(config, name, args)).toContain(impact);
 });
 
+it("names the user who would lose a realm role", async () => {
+  expect(
+    await callTool(config, "keycloak_user_role_unassign", {
+      userId: ALICE,
+      role: "auditor",
+    }),
+  ).toContain("Remove role auditor from user alice");
+});
+
+it("names the user who would lose a client role", async () => {
+  expect(
+    await callTool(config, "keycloak_user_client_role_unassign", {
+      userId: ALICE,
+      clientId: "app",
+      role: "auditor",
+    }),
+  ).toContain("Remove client role auditor (client app) from user alice");
+});
+
+it("names the user and the group of a membership to remove", async () => {
+  expect(
+    await callTool(config, "keycloak_group_member_remove", {
+      groupId: GROUP,
+      userId: ALICE,
+    }),
+  ).toContain("Remove user alice from group /staff");
+});
+
 function addMallory(): void {
   keycloak.realms.get("demo-realm")?.users.push({ ...mallory });
 }

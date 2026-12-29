@@ -99,14 +99,24 @@ export function createServer(config: AppConfig): McpServer {
   const tools = filterTools(
     [
       ...buildUserTools({ userRepository, confirmers }),
-      ...buildRoleTools({ roleRepository, clientRepository, confirmers }),
+      ...buildRoleTools({
+        userRepository,
+        roleRepository,
+        clientRepository,
+        confirmers,
+      }),
       ...buildClientTools({ clientRepository, confirmers, accessPolicy }),
       ...buildClientScopeTools({
         clientRepository,
         clientScopeRepository,
         confirmers,
       }),
-      ...buildGroupTools({ groupRepository, roleRepository, confirmers }),
+      ...buildGroupTools({
+        userRepository,
+        groupRepository,
+        roleRepository,
+        confirmers,
+      }),
       ...buildIdpTools({ identityProviderRepository, confirmers }),
       ...buildFederationTools({ federationRepository }),
       ...buildAuthTools({ authenticationRepository }),

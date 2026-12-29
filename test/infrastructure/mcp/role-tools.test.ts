@@ -11,6 +11,7 @@ import { filterTools } from "../../../src/infrastructure/mcp/tool-registry.js";
 import { aClient } from "../../support/clients.js";
 import { InMemoryClientRepository } from "../../support/in-memory-client-repository.js";
 import { InMemoryRoleRepository } from "../../support/in-memory-role-repository.js";
+import { InMemoryUserRepository } from "../../support/in-memory-user-repository.js";
 import { aRole } from "../../support/roles.js";
 
 const UUID = "c0ffee00-1234-4035-95a5-237a748eec03";
@@ -19,6 +20,7 @@ const confirmers: ConfirmerFactory = { create: () => approve };
 
 function deps(overrides: Partial<RoleToolDeps> = {}): RoleToolDeps {
   return {
+    userRepository: new InMemoryUserRepository(),
     roleRepository: new InMemoryRoleRepository(),
     clientRepository: new InMemoryClientRepository(),
     confirmers,

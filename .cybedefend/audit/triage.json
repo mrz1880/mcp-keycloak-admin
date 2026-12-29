@@ -1,0 +1,464 @@
+{
+  "about": "The verdicts of the last triage of /cybedefend. The next run keeps each one while its file has not changed (assess.md).",
+  "at": "2026-12-29T14:48:51.880Z",
+  "code": {
+    "commit": "73c2a2e525630f43f4d425232e160451c0ce1914",
+    "changed": {
+      ".github/dependabot.yml": "00892725ecce3424b0790b95ee6ff7ad955843f8",
+      ".github/workflows/ci.yml": "35592ae11ed8e35c58f4bffc6523177259c91640",
+      ".github/workflows/codeql.yml": "db910e134a8cde8eae4b6b32487b02fd048b51d3",
+      ".github/workflows/release.yml": "90b21333ec86d146f2769659206b11f1d117b5af",
+      ".prettierignore": "9c1dd6463286b8c8413fbe909c8c7f40e35f145f",
+      "CHANGELOG.md": "f4a3206c2dea3c65c11f6e07e7180b7ba0fc3ea4",
+      "Dockerfile": "f82a5c5a19d8ab0c7cc674a28f188862f1bd4977",
+      "README.md": "eaa5845c7bb13814e6e7fd8b20d554e875f28151",
+      "docs/clients.md": "ab8418ab9466f649c5a26dca852081ff886d4b4e",
+      "docs/security.md": "4c826eb02bb9964f9b3063a1ceb1ac15a6a9f136",
+      "eslint.config.js": "30101fbf5917e58ec0a90e599363f1df4cc320e6",
+      "package-lock.json": "23353c379a39ccd98e68bf1166ac3f4a407d8336",
+      "package.json": "b8536a53be48226821e8ba86796b547b46b851da",
+      "src/application/clients/delete-client.use-case.ts": "0d6667ff01d349b44f64ef223ea8bcc3ee785545",
+      "src/application/clients/regenerate-client-secret.use-case.ts": "92e79f2980e07f95efe85b556ed4fc6ee9304c21",
+      "src/application/clientscopes/remove-client-scope.use-case.ts": "2e67b36791afbb4b77e9062f3aa5d2af8c0eb8d9",
+      "src/application/groups/delete-group.use-case.ts": "cdc96a2142b5417fe0a6c0fa8875a391eacdfc88",
+      "src/application/groups/remove-group-member.use-case.ts": "06cd2ae4b74252d9f0cbbdc9a495da49825f3322",
+      "src/application/idp/delete-identity-provider.use-case.ts": "2ae3262ed3fb2bc510183e68b81bb13ec3fa3fae",
+      "src/application/roles/unassign-client-role.use-case.ts": "f6913547f9cdde25a0557dc68c1083e5ef138a04",
+      "src/application/roles/unassign-user-role.use-case.ts": "bfd9dd45bb9c7bb9f5acec79e2f4947493500db6",
+      "src/application/users/delete-user.use-case.ts": "7cc54a4f6712caeef01f0c840119e98aac589227",
+      "src/application/users/logout-user.use-case.ts": "71980e9e52523ced42083b8575d61bf05b0f26f8",
+      "src/application/users/reset-user-password.use-case.ts": "75bec294ffa67d06a6325ebb5c2f020bf1c43807",
+      "src/config/config.ts": "fe221ce8a95f475e3e3a0732f3e98a67a6425468",
+      "src/domain/policy/destructive-operation.ts": "4b27813be7c1e81e7758236369fac3f694508e4a",
+      "src/domain/policy/tool-access-policy.ts": "eb0fd0f7b013f8a2727130f6037834bdca5e3226",
+      "src/domain/ports/token-provider.ts": "0f083cece52abc4befc2f523f31dc396da48ca09",
+      "src/domain/shared/email.ts": "c1f2bbcca6f5391de0f6267b1fefd407ae595697",
+      "src/domain/shared/password.ts": "836f9b1d36c74bf7d9760af9779b52333f48c52c",
+      "src/domain/shared/username.ts": "8e8b11e0856ceb3f4a1f124f9191c1bbe3d3b0fd",
+      "src/infrastructure/auth/caching-token-provider.ts": "55c05a6516bd06f6ebb1d0afd5a2780e8533f29f",
+      "src/infrastructure/keycloak/admin-client.ts": "f7e00ef1d80234c61c363c42c73ebc2e73e9635d",
+      "src/infrastructure/keycloak/authentication-repository.ts": "2862317353ac9faa9449fdaddcd9aac5a276da54",
+      "src/infrastructure/keycloak/identity-provider-repository.ts": "20029961e480df613e5bd1bb0a43498fa38aae72",
+      "src/infrastructure/keycloak/path-segment.ts": "da4413347e5d7ebdd9e64200fd2c897355956e7c",
+      "src/infrastructure/keycloak/role-repository.ts": "4f23d9ddc2e3d55c21a6be90a15463932dca4446",
+      "src/infrastructure/keycloak/user-repository.ts": "a14a9f4952f408931ed7c35c3b92c9d0a0abffc9",
+      "src/infrastructure/mcp/client-tools.ts": "eb3f1a22bc171d76c17ef30f736730dd24f84488",
+      "src/server.ts": "8ced4c37bf2f8feb5966e1ba4d0dff11009d6a9c",
+      "test/config/config.test.ts": "9e4e904650e3edae17fca4f83093e9dbeef3c432",
+      "test/domain/shared/email.test.ts": "c9fc366fee8c196064c4726cd89e72b993016d53",
+      "test/domain/shared/password.test.ts": "912c7d1a9b76dc9065e0680f837345973305d488",
+      "test/domain/shared/username.test.ts": "0598aaec4db9effafddf4a2e2936aea3682c0407",
+      "test/infrastructure/keycloak/admin-client.test.ts": "bef515f5b94a8d71f4b2ce5033fc3b326f4acb1a",
+      "test/infrastructure/keycloak/path-segment.test.ts": "4397111e2768f38473393e9af6a768d5ce4797d5",
+      "test/infrastructure/mcp/client-tools.test.ts": "a9ed4d12b78a6e5caffe606602d76a9dec2643da",
+      "test/support/stub-token-provider.ts": "82cf8b82b9ce4f407b699db11f2567e0e43fb575"
+    }
+  },
+  "verdicts": [
+    {
+      "finding": "Dockerfile:1|CKV_DOCKER_2",
+      "what": "Dockerfile:1, Ensure that HEALTHCHECK instructions have been added to container images",
+      "on": "code",
+      "file": "Dockerfile",
+      "verdict": "not_exploitable",
+      "reason": "The container runs a stdio process started by an MCP client (src/index.ts, StdioServerTransport): it opens no port to probe and ends when the client goes away. A missing health check gives an attacker nothing here.",
+      "rank": 3
+    },
+    {
+      "finding": "Dockerfile:1|DS-0026",
+      "what": "Dockerfile:1, No HEALTHCHECK defined",
+      "on": "code",
+      "file": "Dockerfile",
+      "verdict": "not_exploitable",
+      "reason": "The container runs a stdio process started by an MCP client (src/index.ts, StdioServerTransport): it opens no port to probe and ends when the client goes away. A missing health check gives an attacker nothing here.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|@hono/node-server@2.1.1|CVE-2026-118663",
+      "what": "@hono/node-server@2.1.1, CVE-2026-118663 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|@hono/node-server@2.1.1|CVE-2026-126210",
+      "what": "@hono/node-server@2.1.1, CVE-2026-126210 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|@hono/node-server@2.1.1|CVE-2026-126343",
+      "what": "@hono/node-server@2.1.1, CVE-2026-126343 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|@modelcontextprotocol/sdk@1.30.0|CVE-2026-104850",
+      "what": "@modelcontextprotocol/sdk@1.30.0, CVE-2026-104850 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. The six advisories need the SDK's HTTP server (body and batch limits, array validation of HTTP requests, bearer audience), its HTTP or OAuth client (credentials sent to another server, redirects) or a shared taskStore, and src uses none of them: it imports only server/mcp.js, server/stdio.js and types.js, and McpServer is created without a task store.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|@modelcontextprotocol/sdk@1.30.0|CVE-2026-111767",
+      "what": "@modelcontextprotocol/sdk@1.30.0, CVE-2026-111767 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. The six advisories need the SDK's HTTP server (body and batch limits, array validation of HTTP requests, bearer audience), its HTTP or OAuth client (credentials sent to another server, redirects) or a shared taskStore, and src uses none of them: it imports only server/mcp.js, server/stdio.js and types.js, and McpServer is created without a task store.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|@modelcontextprotocol/sdk@1.30.0|CVE-2026-111768",
+      "what": "@modelcontextprotocol/sdk@1.30.0, CVE-2026-111768 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. The six advisories need the SDK's HTTP server (body and batch limits, array validation of HTTP requests, bearer audience), its HTTP or OAuth client (credentials sent to another server, redirects) or a shared taskStore, and src uses none of them: it imports only server/mcp.js, server/stdio.js and types.js, and McpServer is created without a task store.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|@modelcontextprotocol/sdk@1.30.0|CVE-2026-111769",
+      "what": "@modelcontextprotocol/sdk@1.30.0, CVE-2026-111769 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. The six advisories need the SDK's HTTP server (body and batch limits, array validation of HTTP requests, bearer audience), its HTTP or OAuth client (credentials sent to another server, redirects) or a shared taskStore, and src uses none of them: it imports only server/mcp.js, server/stdio.js and types.js, and McpServer is created without a task store.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|@modelcontextprotocol/sdk@1.30.0|CVE-2026-111771",
+      "what": "@modelcontextprotocol/sdk@1.30.0, CVE-2026-111771 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. The six advisories need the SDK's HTTP server (body and batch limits, array validation of HTTP requests, bearer audience), its HTTP or OAuth client (credentials sent to another server, redirects) or a shared taskStore, and src uses none of them: it imports only server/mcp.js, server/stdio.js and types.js, and McpServer is created without a task store.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|@modelcontextprotocol/sdk@1.30.0|GHSA-f897-62hf-6gxq",
+      "what": "@modelcontextprotocol/sdk@1.30.0, GHSA-f897-62hf-6gxq (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. The six advisories need the SDK's HTTP server (body and batch limits, array validation of HTTP requests, bearer audience), its HTTP or OAuth client (credentials sent to another server, redirects) or a shared taskStore, and src uses none of them: it imports only server/mcp.js, server/stdio.js and types.js, and McpServer is created without a task store.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|body-parser@2.3.0|CVE-2026-111181",
+      "what": "body-parser@2.3.0, CVE-2026-111181 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express, which brings these three packages in, is not loaded. No HTTP request body, query string or X-Forwarded-For header is ever parsed by this process.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|cross-spawn@7.0.6|CVE-2026-137197",
+      "what": "cross-spawn@7.0.6, CVE-2026-137197 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The advisories concern Windows programs that start a command with untrusted arguments. In the SDK, cross-spawn belongs to the client side that launches a server process; following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that it is not loaded, and src starts no child process (searched spawn and exec: only use case execute methods).",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|cross-spawn@7.0.6|CVE-2026-137198",
+      "what": "cross-spawn@7.0.6, CVE-2026-137198 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The advisories concern Windows programs that start a command with untrusted arguments. In the SDK, cross-spawn belongs to the client side that launches a server process; following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that it is not loaded, and src starts no child process (searched spawn and exec: only use case execute methods).",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|cross-spawn@7.0.6|CVE-2026-137199",
+      "what": "cross-spawn@7.0.6, CVE-2026-137199 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The advisories concern Windows programs that start a command with untrusted arguments. In the SDK, cross-spawn belongs to the client side that launches a server process; following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that it is not loaded, and src starts no child process (searched spawn and exec: only use case execute methods).",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-110095",
+      "what": "fast-uri@3.1.5, CVE-2026-110095 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-110180",
+      "what": "fast-uri@3.1.5, CVE-2026-110180 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-110306",
+      "what": "fast-uri@3.1.5, CVE-2026-110306 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-110725",
+      "what": "fast-uri@3.1.5, CVE-2026-110725 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-75899",
+      "what": "fast-uri@3.1.5, CVE-2026-75899 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-75931",
+      "what": "fast-uri@3.1.5, CVE-2026-75931 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-75975",
+      "what": "fast-uri@3.1.5, CVE-2026-75975 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-76172",
+      "what": "fast-uri@3.1.5, CVE-2026-76172 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-84292",
+      "what": "fast-uri@3.1.5, CVE-2026-84292 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|fast-uri@3.1.5|CVE-2026-86472",
+      "what": "fast-uri@3.1.5, CVE-2026-86472 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "This package is loaded, through the ajv validator of the MCP SDK, but it receives no untrusted URI. The only schema the server gives ajv is the constant confirmation schema of ElicitationConfirmer (one boolean, no $id and no $ref), and tool arguments are validated with zod. The advisories need an application that normalizes or checks an attacker's URL with fast-uri; src never imports it.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-111757",
+      "what": "hono@4.13.2, CVE-2026-111757 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-126355",
+      "what": "hono@4.13.2, CVE-2026-126355 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-126356",
+      "what": "hono@4.13.2, CVE-2026-126356 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-126357",
+      "what": "hono@4.13.2, CVE-2026-126357 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-126358",
+      "what": "hono@4.13.2, CVE-2026-126358 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-126359",
+      "what": "hono@4.13.2, CVE-2026-126359 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-154431",
+      "what": "hono@4.13.2, CVE-2026-154431 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-84363",
+      "what": "hono@4.13.2, CVE-2026-84363 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-84364",
+      "what": "hono@4.13.2, CVE-2026-84364 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-84365",
+      "what": "hono@4.13.2, CVE-2026-84365 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|hono@4.13.2|CVE-2026-93981",
+      "what": "hono@4.13.2, CVE-2026-93981 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that neither hono nor @hono/node-server is loaded: they serve the SDK's HTTP transport. The affected parts (static files, routing, CSRF, forms, JSX, WebSocket upgrades) never run here.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|ip-address@10.5.0|CVE-2026-101910",
+      "what": "ip-address@10.5.0, CVE-2026-101910 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express-rate-limit, which brings ip-address in to limit HTTP callers, is not loaded. No address supplied by a caller reaches this package.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|ip-address@10.5.0|CVE-2026-101911",
+      "what": "ip-address@10.5.0, CVE-2026-101911 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express-rate-limit, which brings ip-address in to limit HTTP callers, is not loaded. No address supplied by a caller reaches this package.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|ip-address@10.5.0|CVE-2026-101912",
+      "what": "ip-address@10.5.0, CVE-2026-101912 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express-rate-limit, which brings ip-address in to limit HTTP callers, is not loaded. No address supplied by a caller reaches this package.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|ip-address@10.5.0|CVE-2026-101913",
+      "what": "ip-address@10.5.0, CVE-2026-101913 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express-rate-limit, which brings ip-address in to limit HTTP callers, is not loaded. No address supplied by a caller reaches this package.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|ip-address@10.5.0|CVE-2026-111997",
+      "what": "ip-address@10.5.0, CVE-2026-111997 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express-rate-limit, which brings ip-address in to limit HTTP callers, is not loaded. No address supplied by a caller reaches this package.",
+      "rank": 3
+    },
+    {
+      "finding": "package-lock.json|proxy-addr@2.0.7|CVE-2026-90711",
+      "what": "proxy-addr@2.0.7, CVE-2026-90711 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express, which brings these three packages in, is not loaded. No HTTP request body, query string or X-Forwarded-For header is ever parsed by this process.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|qs@6.15.2|CVE-2026-110816",
+      "what": "qs@6.15.2, CVE-2026-110816 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express, which brings these three packages in, is not loaded. No HTTP request body, query string or X-Forwarded-For header is ever parsed by this process.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|qs@6.15.2|CVE-2026-82417",
+      "what": "qs@6.15.2, CVE-2026-82417 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express, which brings these three packages in, is not loaded. No HTTP request body, query string or X-Forwarded-For header is ever parsed by this process.",
+      "rank": 2
+    },
+    {
+      "finding": "package-lock.json|qs@6.15.2|CVE-2026-82562",
+      "what": "qs@6.15.2, CVE-2026-82562 (package-lock.json)",
+      "on": "package",
+      "file": "package-lock.json",
+      "verdict": "not_exploitable",
+      "reason": "The server speaks MCP over stdio only: src/index.ts connects a StdioServerTransport and src/server.ts builds an McpServer, and no file in src opens an HTTP listener. Following the imports of server/mcp.js and server/stdio.js in version 1.30.0 of the MCP SDK shows that express, which brings these three packages in, is not loaded. No HTTP request body, query string or X-Forwarded-For header is ever parsed by this process.",
+      "rank": 2
+    }
+  ]
+}

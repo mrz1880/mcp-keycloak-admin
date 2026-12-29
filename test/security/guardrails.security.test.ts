@@ -294,3 +294,24 @@ it("lists, resets and logs out an ordinary user", async () => {
   expect(keycloak.logouts).toEqual([ALICE]);
   expect(keycloak.passwordResets).toEqual([ALICE]);
 });
+
+it("binds a flow over MCP once confirmed", async () => {
+  expect(
+    await callTool(config, "keycloak_auth_flow_bind", {
+      binding: "browserFlow",
+      flowAlias: "my-browser",
+      confirm: true,
+    }),
+  ).toContain("Bound realm browserFlow");
+});
+
+it("updates a flow step over MCP once confirmed", async () => {
+  expect(
+    await callTool(config, "keycloak_auth_flow_execution_update", {
+      flowAlias: "my-browser",
+      executionId: "66666666-6666-4666-8666-666666666666",
+      requirement: "DISABLED",
+      confirm: true,
+    }),
+  ).toContain("Updated execution");
+});

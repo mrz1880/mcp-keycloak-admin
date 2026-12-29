@@ -9,11 +9,14 @@ import type {
 import type { AuthenticationRepository } from "../../domain/ports/authentication-repository.js";
 import type { KeycloakAdminClient } from "./admin-client.js";
 import { pathSegment } from "./path-segment.js";
+import type { FlowAlias } from "../../domain/shared/flow-alias.js";
+import type { ExecutionId } from "../../domain/shared/execution-id.js";
 
 interface KeycloakFlow {
   readonly id?: string;
   readonly alias?: string;
   readonly builtIn?: boolean;
+  readonly providerId?: string;
   readonly description?: string;
   readonly topLevel?: boolean;
 }
@@ -55,6 +58,7 @@ export class KeycloakAuthenticationRepository implements AuthenticationRepositor
       id: flow.id ?? "",
       alias: flow.alias ?? "",
       builtIn: flow.builtIn ?? false,
+      providerId: flow.providerId ?? "",
       ...(flow.description !== undefined
         ? { description: flow.description }
         : {}),
@@ -62,9 +66,9 @@ export class KeycloakAuthenticationRepository implements AuthenticationRepositor
     }));
   }
 
-  async listFlowExecutions(flowAlias: string): Promise<AuthFlowExecution[]> {
+  async listFlowExecutions(flowAlias: FlowAlias): Promise<AuthFlowExecution[]> {
     const raw = await this.client.getJson<KeycloakFlowExecution[]>(
-      `/authentication/flows/${encodeURIComponent(flowAlias)}/executions`,
+      `/authentication/flows/${pathSegment(flowAlias.toString())}/executions`,
     );
     return raw.map((execution) => this.mapExecution(execution));
   }
@@ -80,66 +84,66 @@ export class KeycloakAuthenticationRepository implements AuthenticationRepositor
     }));
   }
 
-  async copyFlow(flowAlias: string, newName: string): Promise<void> {
+  async copyFlow(flowAlias: FlowAlias, newName: FlowAlias): Promise<void> {
     await this.client.post(
-      `/authentication/flows/${encodeURIComponent(flowAlias)}/copy`,
-      { newName },
+      `/authentication/flows/${pathSegment(flowAlias.toString())}/copy`,
+      { newName: newName.toString() },
     );
   }
 
   async bindRealmFlow(
     binding: RealmFlowBinding,
-    flowAlias: string,
+    flowAlias: FlowAlias,
   ): Promise<void> {
-    // Keycloak realm PUT blanks omitted fields — always read-merge-write.
-    const current = await this.client.getJson<Record<string, unknown>>("");
-    await this.client.put("", { ...current, [binding]: flowAlias });
+    // Keycloak keeps the realm fields a PUT omits. Sending them all back would
+    // undo any change made since they were read.
+    await this.client.put("", { [binding]: flowAlias.toString() });
   }
 
-  async addExecution(flowAlias: string, providerId: string): Promise<void> {
+  async addExecution(flowAlias: FlowAlias, providerId: string): Promise<void> {
     await this.client.post(
-      `/authentication/flows/${encodeURIComponent(flowAlias)}/executions/execution`,
+      `/authentication/flows/${pathSegment(flowAlias.toString())}/executions/execution`,
       { provider: providerId },
     );
   }
 
   async updateExecutionRequirement(
-    flowAlias: string,
-    executionId: string,
+    flowAlias: FlowAlias,
+    executionId: ExecutionId,
     requirement: AuthFlowRequirement,
   ): Promise<void> {
     const executions = await this.client.getJson<KeycloakFlowExecution[]>(
-      `/authentication/flows/${encodeURIComponent(flowAlias)}/executions`,
+      `/authentication/flows/${pathSegment(flowAlias.toString())}/executions`,
     );
     const current = executions.find(
-      (execution) => execution.id === executionId,
+      (execution) => execution.id === executionId.toString(),
     );
     if (current === undefined) {
       throw new Error(
-        `Authentication execution "${executionId}" was not found in flow "${flowAlias}"`,
+        `Authentication execution "${executionId.toString()}" was not found in flow "${flowAlias.toString()}"`,
       );
     }
     await this.client.put(
-      `/authentication/flows/${encodeURIComponent(flowAlias)}/executions`,
+      `/authentication/flows/${pathSegment(flowAlias.toString())}/executions`,
       { ...current, requirement },
     );
   }
 
-  async raiseExecutionPriority(executionId: string): Promise<void> {
+  async raiseExecutionPriority(executionId: ExecutionId): Promise<void> {
     await this.client.post(
-      `/authentication/executions/${encodeURIComponent(executionId)}/raise-priority`,
+      `/authentication/executions/${executionId.toString()}/raise-priority`,
     );
   }
 
-  async lowerExecutionPriority(executionId: string): Promise<void> {
+  async lowerExecutionPriority(executionId: ExecutionId): Promise<void> {
     await this.client.post(
-      `/authentication/executions/${encodeURIComponent(executionId)}/lower-priority`,
+      `/authentication/executions/${executionId.toString()}/lower-priority`,
     );
   }
 
-  async deleteExecution(executionId: string): Promise<void> {
+  async deleteExecution(executionId: ExecutionId): Promise<void> {
     await this.client.delete(
-      `/authentication/executions/${encodeURIComponent(executionId)}`,
+      `/authentication/executions/${executionId.toString()}`,
     );
   }
 

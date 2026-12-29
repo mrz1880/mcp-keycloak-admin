@@ -1,31 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import { AddFlowExecutionUseCase } from "../../../src/application/authentication/add-flow-execution.use-case.js";
-import { BindRealmFlowUseCase } from "../../../src/application/authentication/bind-realm-flow.use-case.js";
 import { CopyAuthFlowUseCase } from "../../../src/application/authentication/copy-auth-flow.use-case.js";
-import { DeleteFlowExecutionUseCase } from "../../../src/application/authentication/delete-flow-execution.use-case.js";
 import { ListAuthFlowsUseCase } from "../../../src/application/authentication/list-auth-flows.use-case.js";
 import { ListAuthenticatorProvidersUseCase } from "../../../src/application/authentication/list-authenticator-providers.use-case.js";
 import { ListFlowExecutionsUseCase } from "../../../src/application/authentication/list-flow-executions.use-case.js";
 import { ListRequiredActionsUseCase } from "../../../src/application/authentication/list-required-actions.use-case.js";
 import { RaiseFlowExecutionPriorityUseCase } from "../../../src/application/authentication/raise-flow-execution-priority.use-case.js";
 import { SetRequiredActionEnabledUseCase } from "../../../src/application/authentication/set-required-action-enabled.use-case.js";
-import { UpdateFlowExecutionUseCase } from "../../../src/application/authentication/update-flow-execution.use-case.js";
-import type { Confirmer } from "../../../src/domain/ports/confirmer.js";
 import { InMemoryAuthenticationRepository } from "../../support/in-memory-authentication-repository.js";
+import { FlowAlias } from "../../../src/domain/shared/flow-alias.js";
+import { ExecutionId } from "../../../src/domain/shared/execution-id.js";
 
-const alwaysConfirm: Confirmer = {
-  confirm: () => Promise.resolve(true),
-};
-
-const neverConfirm: Confirmer = {
-  confirm: () => Promise.resolve(false),
-};
+const STEP = "66666666-6666-4666-8666-666666666666";
 
 describe("authentication use cases", () => {
   it("lists authentication flows", async () => {
     const repo = new InMemoryAuthenticationRepository([
-      { id: "1", alias: "browser", builtIn: true },
+      { id: "1", alias: "browser", builtIn: true, providerId: "basic-flow" },
     ]);
     const flows = await new ListAuthFlowsUseCase(repo).execute();
     expect(flows[0]?.alias).toBe("browser");
@@ -40,7 +32,7 @@ describe("authentication use cases", () => {
           "browser",
           [
             {
-              id: "e1",
+              id: STEP,
               displayName: "Cookie",
               requirement: "ALTERNATIVE",
               index: 0,
@@ -54,7 +46,7 @@ describe("authentication use cases", () => {
       ]),
     );
     const executions = await new ListFlowExecutionsUseCase(repo).execute(
-      "browser",
+      FlowAlias.fromString("browser"),
     );
     expect(executions[0]?.providerId).toBe("auth-cookie");
   });
@@ -71,11 +63,11 @@ describe("authentication use cases", () => {
 
   it("copies a flow", async () => {
     const repo = new InMemoryAuthenticationRepository([
-      { id: "1", alias: "browser", builtIn: true },
+      { id: "1", alias: "browser", builtIn: true, providerId: "basic-flow" },
     ]);
     await new CopyAuthFlowUseCase(repo).execute({
-      flowAlias: "browser",
-      newName: "browser-copy",
+      flowAlias: FlowAlias.fromString("browser"),
+      newName: FlowAlias.fromString("browser-copy"),
     });
     expect(repo.copied[0]).toEqual({
       flowAlias: "browser",
@@ -83,22 +75,10 @@ describe("authentication use cases", () => {
     });
   });
 
-  it("binds a realm flow", async () => {
-    const repo = new InMemoryAuthenticationRepository();
-    await new BindRealmFlowUseCase(repo).execute({
-      binding: "browserFlow",
-      flowAlias: "browser-copy",
-    });
-    expect(repo.bound[0]).toEqual({
-      binding: "browserFlow",
-      flowAlias: "browser-copy",
-    });
-  });
-
   it("adds an execution", async () => {
     const repo = new InMemoryAuthenticationRepository();
     await new AddFlowExecutionUseCase(repo).execute({
-      flowAlias: "browser-copy",
+      flowAlias: FlowAlias.fromString("browser-copy"),
       providerId: "auth-otp-form",
     });
     expect(repo.added[0]).toEqual({
@@ -107,60 +87,12 @@ describe("authentication use cases", () => {
     });
   });
 
-  it("updates an execution requirement", async () => {
-    const repo = new InMemoryAuthenticationRepository(
-      [],
-      [],
-      new Map([
-        [
-          "browser-copy",
-          [
-            {
-              id: "e1",
-              displayName: "OTP",
-              requirement: "DISABLED",
-              index: 0,
-              level: 0,
-              providerId: "auth-otp-form",
-              authenticationFlow: false,
-              configurable: false,
-            },
-          ],
-        ],
-      ]),
-    );
-    await new UpdateFlowExecutionUseCase(repo).execute({
-      flowAlias: "browser-copy",
-      executionId: "e1",
-      requirement: "REQUIRED",
-    });
-    expect(repo.updated[0]?.requirement).toBe("REQUIRED");
-  });
-
   it("raises execution priority", async () => {
     const repo = new InMemoryAuthenticationRepository();
-    await new RaiseFlowExecutionPriorityUseCase(repo).execute("e1");
-    expect(repo.raised).toEqual(["e1"]);
-  });
-
-  it("deletes an execution when confirmed", async () => {
-    const repo = new InMemoryAuthenticationRepository();
-    const result = await new DeleteFlowExecutionUseCase(
-      repo,
-      alwaysConfirm,
-    ).execute("e1");
-    expect(result.deleted).toBe(true);
-    expect(repo.deletedExecutions).toEqual(["e1"]);
-  });
-
-  it("skips delete when not confirmed", async () => {
-    const repo = new InMemoryAuthenticationRepository();
-    const result = await new DeleteFlowExecutionUseCase(
-      repo,
-      neverConfirm,
-    ).execute("e1");
-    expect(result.deleted).toBe(false);
-    expect(repo.deletedExecutions).toEqual([]);
+    await new RaiseFlowExecutionPriorityUseCase(repo).execute(
+      ExecutionId.fromString(STEP),
+    );
+    expect(repo.raised).toEqual([STEP]);
   });
 
   it("lists required actions", async () => {

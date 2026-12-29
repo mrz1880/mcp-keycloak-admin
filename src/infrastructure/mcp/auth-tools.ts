@@ -20,6 +20,8 @@ import type { AuthenticationRepository } from "../../domain/ports/authentication
 import { ToolLevel } from "../../domain/policy/tool-level.js";
 import type { ConfirmerFactory } from "./confirmation/confirmer-factory.js";
 import { type ToolDefinition, textResult } from "./tool-definition.js";
+import { FlowAlias } from "../../domain/shared/flow-alias.js";
+import { ExecutionId } from "../../domain/shared/execution-id.js";
 
 export interface AuthToolDeps {
   readonly authenticationRepository: AuthenticationRepository;
@@ -42,6 +44,13 @@ const REQUIREMENTS = [
   "DISABLED",
   "CONDITIONAL",
 ] as const satisfies readonly AuthFlowRequirement[];
+
+const CONFIRM = z
+  .boolean()
+  .optional()
+  .describe(
+    "Set true to confirm and proceed. When omitted or false, the operation is gated by interactive confirmation and may be declined.",
+  );
 
 function listFlowsTool(deps: AuthToolDeps): ToolDefinition {
   return {
@@ -87,7 +96,7 @@ function listFlowExecutionsTool(deps: AuthToolDeps): ToolDefinition {
     async handler(args) {
       const executions = await new ListFlowExecutionsUseCase(
         deps.authenticationRepository,
-      ).execute(String(args.flowAlias));
+      ).execute(FlowAlias.fromString(String(args.flowAlias)));
       return textResult(JSON.stringify(executions, null, 2));
     },
   };
@@ -120,7 +129,7 @@ function copyFlowTool(deps: AuthToolDeps): ToolDefinition {
     name: "keycloak_auth_flow_copy",
     title: "Copy an authentication flow",
     description:
-      "Copies an existing authentication flow to a new alias in the currently configured Keycloak realm. Built-in flows cannot be edited in place — copy them first, then customize the copy. This is a write operation that creates a new flow; it is not idempotent if the new name already exists (Keycloak returns an error). Returns a short confirmation. Prefer listing flows afterward with keycloak_auth_flows_list to verify.",
+      "Copies an existing authentication flow to a new alias in the currently configured Keycloak realm. Copy a built-in flow before customizing it. This is a write operation that creates a new flow; it is not idempotent if the new name already exists (Keycloak returns an error). Returns a short confirmation. Prefer listing flows afterward with keycloak_auth_flows_list to verify.",
     level: ToolLevel.Write,
     inputSchema: {
       flowAlias: z
@@ -140,14 +149,14 @@ function copyFlowTool(deps: AuthToolDeps): ToolDefinition {
       idempotentHint: false,
     },
     async handler(args) {
-      const flowAlias = String(args.flowAlias);
-      const newName = String(args.newName);
+      const flowAlias = FlowAlias.fromString(String(args.flowAlias));
+      const newName = FlowAlias.fromString(String(args.newName));
       await new CopyAuthFlowUseCase(deps.authenticationRepository).execute({
         flowAlias,
         newName,
       });
       return textResult(
-        `Copied authentication flow ${flowAlias} to ${newName}.`,
+        `Copied authentication flow ${flowAlias.toString()} to ${newName.toString()}.`,
       );
     },
   };
@@ -158,8 +167,8 @@ function bindRealmFlowTool(deps: AuthToolDeps): ToolDefinition {
     name: "keycloak_auth_flow_bind",
     title: "Bind a realm authentication flow",
     description:
-      "Binds an authentication flow alias to a realm-level flow slot (browser, registration, direct grant, reset credentials, client authentication, docker authentication, or first broker login). Performs a read-merge-write of the realm representation so omitted fields are not blanked. Write operation; idempotent when the binding already points at the same alias. Call keycloak_auth_flows_list first. Verify afterward with keycloak_realm_get_config or by re-listing flows and confirming the realm still authenticates as expected.",
-    level: ToolLevel.Write,
+      "Destructive write operation that requires confirmation. Binds a flow to a realm-level slot (browser, registration, direct grant, reset credentials, client authentication, docker authentication, or first broker login), which takes effect at once for every login that uses the slot. Only a top-level flow of the right kind is accepted: a client-flow for clientAuthenticationFlow, a basic-flow for the others. Call keycloak_auth_flows_list first. Returns a message confirming the binding, or the reason nothing changed.",
+    level: ToolLevel.Destructive,
     inputSchema: {
       binding: z
         .enum(REALM_FLOW_BINDINGS)
@@ -171,20 +180,26 @@ function bindRealmFlowTool(deps: AuthToolDeps): ToolDefinition {
         .describe(
           "Alias of the authentication flow to bind into that slot. Required.",
         ),
+      confirm: CONFIRM,
     },
     annotations: {
       readOnlyHint: false,
-      destructiveHint: false,
+      destructiveHint: true,
       idempotentHint: true,
     },
     async handler(args) {
       const binding = String(args.binding) as RealmFlowBinding;
-      const flowAlias = String(args.flowAlias);
-      await new BindRealmFlowUseCase(deps.authenticationRepository).execute({
-        binding,
-        flowAlias,
-      });
-      return textResult(`Bound realm ${binding} to flow ${flowAlias}.`);
+      const flowAlias = FlowAlias.fromString(String(args.flowAlias));
+      const confirmer = deps.confirmers.create(args.confirm === true);
+      const result = await new BindRealmFlowUseCase(
+        deps.authenticationRepository,
+        confirmer,
+      ).execute({ binding, flowAlias });
+      return textResult(
+        result.bound
+          ? `Bound realm ${binding} to flow ${flowAlias.toString()}.`
+          : `Not bound: ${result.reason ?? "unknown reason"}`,
+      );
     },
   };
 }
@@ -194,7 +209,7 @@ function addExecutionTool(deps: AuthToolDeps): ToolDefinition {
     name: "keycloak_auth_flow_execution_add",
     title: "Add an execution to an authentication flow",
     description:
-      "Adds an authenticator execution to a flow (or sub-flow) by provider id. Prefer copying a built-in flow first. Use keycloak_auth_authenticator_providers_list for valid provider ids, then keycloak_auth_flow_executions_list to verify. New executions often start DISABLED or ALTERNATIVE — set requirement with keycloak_auth_flow_execution_update.",
+      "Adds an authenticator execution to a flow (or sub-flow) by provider id. Prefer copying a built-in flow first. Use keycloak_auth_authenticator_providers_list for valid provider ids, then keycloak_auth_flow_executions_list to verify. Then check the requirement of the new execution, and set it with keycloak_auth_flow_execution_update.",
     level: ToolLevel.Write,
     inputSchema: {
       flowAlias: z
@@ -214,14 +229,14 @@ function addExecutionTool(deps: AuthToolDeps): ToolDefinition {
       idempotentHint: false,
     },
     async handler(args) {
-      const flowAlias = String(args.flowAlias);
+      const flowAlias = FlowAlias.fromString(String(args.flowAlias));
       const providerId = String(args.providerId);
       await new AddFlowExecutionUseCase(deps.authenticationRepository).execute({
         flowAlias,
         providerId,
       });
       return textResult(
-        `Added execution ${providerId} to flow ${flowAlias}. Re-list executions to see its id and requirement.`,
+        `Added execution ${providerId} to flow ${flowAlias.toString()}. Re-list executions to see its id and requirement.`,
       );
     },
   };
@@ -232,8 +247,8 @@ function updateExecutionTool(deps: AuthToolDeps): ToolDefinition {
     name: "keycloak_auth_flow_execution_update",
     title: "Update an authentication execution requirement",
     description:
-      "Updates the requirement of one execution in a flow (REQUIRED, ALTERNATIVE, DISABLED, or CONDITIONAL when allowed). Reads the execution first, then PUTs the merged object. Call keycloak_auth_flow_executions_list to obtain the execution id and valid requirementChoices.",
-    level: ToolLevel.Write,
+      "Destructive write operation that requires confirmation. Changes the requirement of one step of a flow (REQUIRED, ALTERNATIVE, DISABLED or CONDITIONAL), which applies at once to every login using that flow and can lock users out or remove a check. Works on built-in flows too. Call keycloak_auth_flow_executions_list for the execution id and its requirementChoices. Returns a message confirming the change, or the reason nothing changed.",
+    level: ToolLevel.Destructive,
     inputSchema: {
       flowAlias: z
         .string()
@@ -248,21 +263,26 @@ function updateExecutionTool(deps: AuthToolDeps): ToolDefinition {
         .describe(
           "New requirement. Must be one of the execution's requirementChoices when listed. Required.",
         ),
+      confirm: CONFIRM,
     },
     annotations: {
       readOnlyHint: false,
-      destructiveHint: false,
+      destructiveHint: true,
       idempotentHint: true,
     },
     async handler(args) {
-      const flowAlias = String(args.flowAlias);
-      const executionId = String(args.executionId);
+      const flowAlias = FlowAlias.fromString(String(args.flowAlias));
+      const executionId = ExecutionId.fromString(String(args.executionId));
       const requirement = String(args.requirement) as AuthFlowRequirement;
-      await new UpdateFlowExecutionUseCase(
+      const confirmer = deps.confirmers.create(args.confirm === true);
+      const result = await new UpdateFlowExecutionUseCase(
         deps.authenticationRepository,
+        confirmer,
       ).execute({ flowAlias, executionId, requirement });
       return textResult(
-        `Updated execution ${executionId} requirement to ${requirement}.`,
+        result.updated
+          ? `Updated execution ${executionId.toString()} requirement to ${requirement}.`
+          : `Not updated: ${result.reason ?? "unknown reason"}`,
       );
     },
   };
@@ -288,11 +308,13 @@ function raiseExecutionPriorityTool(deps: AuthToolDeps): ToolDefinition {
       idempotentHint: false,
     },
     async handler(args) {
-      const executionId = String(args.executionId);
+      const executionId = ExecutionId.fromString(String(args.executionId));
       await new RaiseFlowExecutionPriorityUseCase(
         deps.authenticationRepository,
       ).execute(executionId);
-      return textResult(`Raised priority for execution ${executionId}.`);
+      return textResult(
+        `Raised priority for execution ${executionId.toString()}.`,
+      );
     },
   };
 }
@@ -317,11 +339,13 @@ function lowerExecutionPriorityTool(deps: AuthToolDeps): ToolDefinition {
       idempotentHint: false,
     },
     async handler(args) {
-      const executionId = String(args.executionId);
+      const executionId = ExecutionId.fromString(String(args.executionId));
       await new LowerFlowExecutionPriorityUseCase(
         deps.authenticationRepository,
       ).execute(executionId);
-      return textResult(`Lowered priority for execution ${executionId}.`);
+      return textResult(
+        `Lowered priority for execution ${executionId.toString()}.`,
+      );
     },
   };
 }
@@ -331,20 +355,18 @@ function deleteExecutionTool(deps: AuthToolDeps): ToolDefinition {
     name: "keycloak_auth_flow_execution_delete",
     title: "Delete an authentication execution",
     description:
-      "Permanently removes an execution from its flow. Destructive: requires confirm=true (or MCP elicitation). Can break login for clients using that flow. Prefer disabling (requirement DISABLED) when unsure.",
+      "Destructive write operation that requires confirmation. Permanently removes a step from a flow, along with every step nested in it. This can break login for clients using that flow; prefer keycloak_auth_flow_execution_update with DISABLED when unsure. Built-in flows are refused by Keycloak. Returns a message confirming deletion, or the reason nothing was deleted.",
     level: ToolLevel.Destructive,
     inputSchema: {
+      flowAlias: z
+        .string()
+        .describe("Alias of the flow that owns the execution. Required."),
       executionId: z
         .string()
         .describe(
           "Execution id from keycloak_auth_flow_executions_list. Required.",
         ),
-      confirm: z
-        .boolean()
-        .optional()
-        .describe(
-          "Must be true to proceed when the client does not support elicitation.",
-        ),
+      confirm: CONFIRM,
     },
     annotations: {
       readOnlyHint: false,
@@ -352,15 +374,18 @@ function deleteExecutionTool(deps: AuthToolDeps): ToolDefinition {
       idempotentHint: false,
     },
     async handler(args) {
-      const executionId = String(args.executionId);
+      const executionId = ExecutionId.fromString(String(args.executionId));
       const confirmer = deps.confirmers.create(args.confirm === true);
       const result = await new DeleteFlowExecutionUseCase(
         deps.authenticationRepository,
         confirmer,
-      ).execute(executionId);
+      ).execute({
+        flowAlias: FlowAlias.fromString(String(args.flowAlias)),
+        executionId,
+      });
       return textResult(
         result.deleted
-          ? `Deleted authentication execution ${executionId}.`
+          ? `Deleted authentication execution ${executionId.toString()}.`
           : `Not deleted: ${result.reason ?? "unknown reason"}`,
       );
     },

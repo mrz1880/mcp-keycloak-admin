@@ -20,6 +20,30 @@ interface StoredClient {
   readonly name: string;
 }
 
+const FLOWS = [
+  { id: "f1", alias: "my-browser", builtIn: false, providerId: "basic-flow" },
+];
+
+/** The "forms" step holds the password step, as in Keycloak's browser flow. */
+const EXECUTIONS = [
+  {
+    id: "66666666-6666-4666-8666-666666666666",
+    displayName: "forms",
+    requirement: "ALTERNATIVE",
+    requirementChoices: ["REQUIRED", "ALTERNATIVE", "DISABLED"],
+    level: 0,
+    authenticationFlow: true,
+  },
+  {
+    id: "77777777-7777-4777-8777-777777777777",
+    displayName: "Username Password Form",
+    requirement: "REQUIRED",
+    requirementChoices: ["REQUIRED"],
+    level: 1,
+    providerId: "auth-username-password-form",
+  },
+];
+
 const SCOPE_ID = "55555555-5555-4555-8555-555555555555";
 
 export interface StoredRealm {
@@ -92,6 +116,12 @@ export class FakeKeycloak {
     }
     if (kind === "clients" && action === "client-secret") {
       return { status: 200, body: { value: "stored-test-value" } };
+    }
+    if (kind === "authentication" && id === "flows") {
+      return { status: 200, body: action === undefined ? FLOWS : EXECUTIONS };
+    }
+    if (kind === undefined) {
+      return { status: 200, body: {} };
     }
     if (kind === "client-scopes") {
       return { status: 200, body: [{ id: SCOPE_ID, name: "profile" }] };

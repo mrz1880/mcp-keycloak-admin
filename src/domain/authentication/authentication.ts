@@ -2,6 +2,7 @@ export interface AuthFlow {
   readonly id: string;
   readonly alias: string;
   readonly builtIn: boolean;
+  readonly providerId: string;
   readonly description?: string;
   readonly topLevel?: boolean;
 }
@@ -30,6 +31,11 @@ export type RealmFlowBinding =
   | "clientAuthenticationFlow"
   | "dockerAuthenticationFlow"
   | "firstBrokerLoginFlow";
+
+/** The kind of flow Keycloak can run in a slot; it accepts any other one, then fails at login. */
+export function flowKindFor(binding: RealmFlowBinding): string {
+  return binding === "clientAuthenticationFlow" ? "client-flow" : "basic-flow";
+}
 
 export interface AuthenticatorProvider {
   readonly id: string;

@@ -6,16 +6,13 @@ attestations are generated automatically.
 
 ## How publishing is authenticated
 
-- **Trusted Publishing (OIDC) — preferred, no secret.** Once the trusted
-  publisher is configured on npm (package → _Settings → Trusted publishing →
-  GitHub Actions_, repository `mrz1880/mcp-keycloak-admin`, workflow
-  `release.yml`), the workflow authenticates via short-lived OIDC credentials.
-- **`NPM_TOKEN` bootstrap fallback.** If an `NPM_TOKEN` repo secret is set
-  (granular token, Read + write, **Bypass 2FA** enabled), the workflow publishes
-  with it instead. This is only needed for the very first publish, before the
-  package exists; delete the secret once Trusted Publishing is configured.
+The workflow uses npm Trusted Publishing (OIDC): short-lived credentials, no
+secret to store, and no token to fall back on. It relies on the trusted
+publisher configured on npm (package → _Settings → Trusted publishing → GitHub
+Actions_, repository `mrz1880/mcp-keycloak-admin`, workflow `release.yml`).
 
-The workflow auto-selects the path based on whether `NPM_TOKEN` is present.
+Only repository admins can create, move or delete a `v*` tag (GitHub ruleset
+"Release tags").
 
 ## Cutting a release
 
@@ -61,6 +58,14 @@ The workflow auto-selects the path based on whether `NPM_TOKEN` is present.
 The workflow then creates the GitHub Release from the matching `CHANGELOG.md`
 section.
 
+6. Once npm serves the version, publish `server.json` to the MCP registry. The
+   login expires quickly, so sign in just before:
+
+   ```bash
+   mcp-publisher login github
+   mcp-publisher publish
+   ```
+
 ## Versioning
 
 [Semantic Versioning](https://semver.org). New tools or optional parameters →
@@ -71,5 +76,3 @@ required configuration → **major**.
 
 - `package.json` must keep a `repository.url` matching the GitHub repo, or
   provenance verification fails with `E422`.
-- The bootstrap `NPM_TOKEN` must have **Bypass 2FA** enabled, or publishing
-  fails with `E403` when the account enforces 2FA.

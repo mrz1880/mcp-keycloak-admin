@@ -5,7 +5,14 @@ import {
 } from "testcontainers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { BindRealmFlowUseCase } from "../../src/application/authentication/bind-realm-flow.use-case.js";
+import { DeleteFlowExecutionUseCase } from "../../src/application/authentication/delete-flow-execution.use-case.js";
+import { UpdateFlowExecutionUseCase } from "../../src/application/authentication/update-flow-execution.use-case.js";
+import type { Confirmer } from "../../src/domain/ports/confirmer.js";
 import { ClientId } from "../../src/domain/shared/client-id.js";
+import type { TokenProvider } from "../../src/domain/ports/token-provider.js";
+import { ExecutionId } from "../../src/domain/shared/execution-id.js";
+import { FlowAlias } from "../../src/domain/shared/flow-alias.js";
 import { GroupName } from "../../src/domain/shared/group-name.js";
 import { RoleName } from "../../src/domain/shared/role-name.js";
 import { Username } from "../../src/domain/shared/username.js";
@@ -13,6 +20,7 @@ import { createPasswordProvider } from "../../src/infrastructure/auth/password-p
 import { systemClock } from "../../src/infrastructure/auth/system-clock.js";
 import type { FetchFn } from "../../src/infrastructure/auth/token-endpoint.js";
 import { KeycloakAdminClient } from "../../src/infrastructure/keycloak/admin-client.js";
+import { KeycloakAuthenticationRepository } from "../../src/infrastructure/keycloak/authentication-repository.js";
 import { KeycloakClientRepository } from "../../src/infrastructure/keycloak/client-repository.js";
 import { KeycloakGroupRepository } from "../../src/infrastructure/keycloak/group-repository.js";
 import { KeycloakRoleRepository } from "../../src/infrastructure/keycloak/role-repository.js";
@@ -41,17 +49,22 @@ afterAll(async () => {
   await container.stop();
 });
 
-function adminClient(): KeycloakAdminClient {
-  const tokens = createPasswordProvider(
+function adminTokens(): TokenProvider {
+  return createPasswordProvider(
     { baseUrl, realm: "master", username: "admin", password: "admin" },
     httpFetch,
     systemClock,
   );
-  return new KeycloakAdminClient(
-    { baseUrl, realm: "master" },
-    tokens,
-    httpFetch,
-  );
+}
+
+async function adminHeaders(): Promise<{ authorization: string }> {
+  const token = await adminTokens().getToken();
+  return { authorization: `Bearer ${token.toString()}` };
+}
+
+function adminClient(realm = "master"): KeycloakAdminClient {
+  const tokens = adminTokens();
+  return new KeycloakAdminClient({ baseUrl, realm }, tokens, httpFetch);
 }
 
 describe("Keycloak integration round-trips", () => {
@@ -160,5 +173,71 @@ describe("Keycloak integration round-trips", () => {
     expect(after.reveal()).not.toBe(before.reveal());
 
     await client.delete(`/clients/${summary!.uuid.toString()}`);
+  });
+
+  it("copies, binds and edits a flow without touching the rest of the realm", async () => {
+    const accept: Confirmer = { confirm: () => Promise.resolve(true) };
+    const realm = "itest-flows";
+    const { authorization } = await adminHeaders();
+    const created = await fetch(`${baseUrl}/admin/realms`, {
+      method: "POST",
+      headers: { authorization, "content-type": "application/json" },
+      body: JSON.stringify({ realm, enabled: true, displayName: "Kept" }),
+    });
+    expect(created.status).toBe(201);
+
+    const client = adminClient(realm);
+    const flows = new KeycloakAuthenticationRepository(client);
+    const flowAlias = FlowAlias.fromString("itest-browser");
+    const bind = (alias: string) =>
+      new BindRealmFlowUseCase(flows, accept).execute({
+        binding: "browserFlow",
+        flowAlias: FlowAlias.fromString(alias),
+      });
+
+    await flows.copyFlow(FlowAlias.fromString("browser"), flowAlias);
+    expect(await bind("itest-browser")).toEqual({ bound: true });
+    expect((await bind("clients")).bound).toBe(false);
+    expect((await bind("itest-browser forms")).bound).toBe(false);
+    expect(await client.getJson("")).toMatchObject({
+      browserFlow: "itest-browser",
+      displayName: "Kept",
+    });
+
+    const before = await flows.listFlowExecutions(flowAlias);
+    const forms = before.find(
+      (step) => step.displayName === "itest-browser forms",
+    );
+    const executionId = ExecutionId.fromString(forms!.id);
+    expect(
+      await new UpdateFlowExecutionUseCase(flows, accept).execute({
+        flowAlias,
+        executionId,
+        requirement: "REQUIRED",
+      }),
+    ).toEqual({ updated: true });
+    expect(
+      (await flows.listFlowExecutions(flowAlias)).find(
+        (step) => step.id === forms!.id,
+      )?.requirement,
+    ).toBe("REQUIRED");
+
+    let announced = "";
+    await new DeleteFlowExecutionUseCase(flows, {
+      confirm: (operation) => {
+        announced = operation.describe();
+        return Promise.resolve(true);
+      },
+    }).execute({ flowAlias, executionId });
+    const after = (await flows.listFlowExecutions(flowAlias)).map(
+      (step) => step.id,
+    );
+    const removed = before.filter((step) => !after.includes(step.id));
+    expect(removed.length).toBeGreaterThan(1);
+    for (const step of removed) {
+      expect(announced).toContain(step.displayName);
+    }
+
+    await client.delete("");
   });
 });

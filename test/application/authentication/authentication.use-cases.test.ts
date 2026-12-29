@@ -1,17 +1,98 @@
 import { describe, expect, it } from "vitest";
 
+import { AddFlowExecutionUseCase } from "../../../src/application/authentication/add-flow-execution.use-case.js";
+import { CopyAuthFlowUseCase } from "../../../src/application/authentication/copy-auth-flow.use-case.js";
 import { ListAuthFlowsUseCase } from "../../../src/application/authentication/list-auth-flows.use-case.js";
+import { ListAuthenticatorProvidersUseCase } from "../../../src/application/authentication/list-authenticator-providers.use-case.js";
+import { ListFlowExecutionsUseCase } from "../../../src/application/authentication/list-flow-executions.use-case.js";
 import { ListRequiredActionsUseCase } from "../../../src/application/authentication/list-required-actions.use-case.js";
+import { RaiseFlowExecutionPriorityUseCase } from "../../../src/application/authentication/raise-flow-execution-priority.use-case.js";
 import { SetRequiredActionEnabledUseCase } from "../../../src/application/authentication/set-required-action-enabled.use-case.js";
 import { InMemoryAuthenticationRepository } from "../../support/in-memory-authentication-repository.js";
+import { FlowAlias } from "../../../src/domain/shared/flow-alias.js";
+import { ExecutionId } from "../../../src/domain/shared/execution-id.js";
+
+const STEP = "66666666-6666-4666-8666-666666666666";
 
 describe("authentication use cases", () => {
   it("lists authentication flows", async () => {
     const repo = new InMemoryAuthenticationRepository([
-      { id: "1", alias: "browser", builtIn: true },
+      { id: "1", alias: "browser", builtIn: true, providerId: "basic-flow" },
     ]);
     const flows = await new ListAuthFlowsUseCase(repo).execute();
     expect(flows[0]?.alias).toBe("browser");
+  });
+
+  it("lists flow executions", async () => {
+    const repo = new InMemoryAuthenticationRepository(
+      [],
+      [],
+      new Map([
+        [
+          "browser",
+          [
+            {
+              id: STEP,
+              displayName: "Cookie",
+              requirement: "ALTERNATIVE",
+              index: 0,
+              level: 0,
+              providerId: "auth-cookie",
+              authenticationFlow: false,
+              configurable: false,
+            },
+          ],
+        ],
+      ]),
+    );
+    const executions = await new ListFlowExecutionsUseCase(repo).execute(
+      FlowAlias.fromString("browser"),
+    );
+    expect(executions[0]?.providerId).toBe("auth-cookie");
+  });
+
+  it("lists authenticator providers", async () => {
+    const repo = new InMemoryAuthenticationRepository([], [], new Map(), [
+      { id: "auth-otp-form", displayName: "OTP Form", description: "OTP" },
+    ]);
+    const providers = await new ListAuthenticatorProvidersUseCase(
+      repo,
+    ).execute();
+    expect(providers[0]?.id).toBe("auth-otp-form");
+  });
+
+  it("copies a flow", async () => {
+    const repo = new InMemoryAuthenticationRepository([
+      { id: "1", alias: "browser", builtIn: true, providerId: "basic-flow" },
+    ]);
+    await new CopyAuthFlowUseCase(repo).execute({
+      flowAlias: FlowAlias.fromString("browser"),
+      newName: FlowAlias.fromString("browser-copy"),
+    });
+    expect(repo.copied[0]).toEqual({
+      flowAlias: "browser",
+      newName: "browser-copy",
+    });
+  });
+
+  it("adds an execution", async () => {
+    const repo = new InMemoryAuthenticationRepository();
+    await new AddFlowExecutionUseCase(repo).execute({
+      flowAlias: FlowAlias.fromString("browser-copy"),
+      providerId: "auth-otp-form",
+    });
+    expect(repo.added[0]).toEqual({
+      flowAlias: "browser-copy",
+      providerId: "auth-otp-form",
+    });
+  });
+
+  it("raises execution priority", async () => {
+    const repo = new InMemoryAuthenticationRepository();
+    await new RaiseFlowExecutionPriorityUseCase(repo).execute(
+      ExecutionId.fromString(STEP),
+    );
+    expect(repo.raised).toEqual([STEP]);
   });
 
   it("lists required actions", async () => {

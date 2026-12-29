@@ -203,12 +203,12 @@ Currently implemented:
 | `keycloak_auth_flow_executions_list`          | R     | List executions (steps) for one authentication flow.                 |
 | `keycloak_auth_authenticator_providers_list`  | R     | List authenticator provider ids addable to a flow.                   |
 | `keycloak_auth_flow_copy`                     | W     | Copy an authentication flow to a new alias.                          |
-| `keycloak_auth_flow_bind`                     | W     | Bind a flow to a realm slot (browser, first broker login, …).        |
+| `keycloak_auth_flow_bind`                     | D     | Bind a flow to a realm slot (browser, registration...).              |
 | `keycloak_auth_flow_execution_add`            | W     | Add an authenticator execution to a flow.                            |
-| `keycloak_auth_flow_execution_update`         | W     | Update an execution requirement (REQUIRED/ALTERNATIVE/…).            |
+| `keycloak_auth_flow_execution_update`         | D     | Change the requirement of a flow step.                               |
 | `keycloak_auth_flow_execution_raise_priority` | W     | Move an execution earlier in its flow.                               |
 | `keycloak_auth_flow_execution_lower_priority` | W     | Move an execution later in its flow.                                 |
-| `keycloak_auth_flow_execution_delete`         | D     | Delete an execution (requires confirmation).                         |
+| `keycloak_auth_flow_execution_delete`         | D     | Delete a flow step and the steps it holds.                           |
 | `keycloak_auth_required_actions_list`         | R     | List required actions.                                               |
 | `keycloak_auth_required_action_set_enabled`   | W     | Enable/disable a required action.                                    |
 | `keycloak_authz_resources_list`               | R     | List a client's authorization resources.                             |

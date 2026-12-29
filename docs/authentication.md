@@ -1,8 +1,14 @@
 # Authentication tools
 
-Tools for authentication flows and required actions. Built-in flows cannot be
-edited in place — copy them first, customize executions on the copy, then bind
-the copy to a realm flow slot.
+Tools for authentication flows and required actions. Copy a
+built-in flow first, customize the copy, then bind it to a realm flow slot.
+
+Keycloak refuses to add, move or delete the steps of a built-in flow, but it does
+let their requirement change. A wrong binding or requirement can lock everyone
+out of a realm, administrators included: keep a way in that does not depend on
+the flow you edit, such as a service account.
+
+Reading flows needs the `view-realm` role; changing them needs `manage-realm`.
 
 ## `keycloak_auth_flows_list` [R]
 
@@ -30,15 +36,18 @@ Copy a flow to a new alias (`POST .../authentication/flows/{alias}/copy`).
 | `flowAlias` | string | yes      | Source flow alias.      |
 | `newName`   | string | yes      | Alias for the new flow. |
 
-## `keycloak_auth_flow_bind` [W]
+## `keycloak_auth_flow_bind` [D]
 
-Bind a flow alias to a realm flow slot via read-merge-write of the realm
-representation (avoids blanking omitted fields).
+Bind a flow to a realm flow slot. It applies at once to every login using that
+slot. Only a top-level flow of the right kind is accepted: a `client-flow` for
+`clientAuthenticationFlow`, a `basic-flow` for the others. Only that slot is sent
+to Keycloak, the other realm settings are left alone.
 
-| Parameter   | Type   | Required | Description                                                                                                                                                          |
-| ----------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `binding`   | enum   | yes      | One of `browserFlow`, `registrationFlow`, `directGrantFlow`, `resetCredentialsFlow`, `clientAuthenticationFlow`, `dockerAuthenticationFlow`, `firstBrokerLoginFlow`. |
-| `flowAlias` | string | yes      | Flow alias to bind.                                                                                                                                                  |
+| Parameter   | Type    | Required | Description                                                                                                                                                     |
+| ----------- | ------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `binding`   | enum    | yes      | `browserFlow`, `registrationFlow`, `directGrantFlow`, `resetCredentialsFlow`, `clientAuthenticationFlow`, `dockerAuthenticationFlow` or `firstBrokerLoginFlow`. |
+| `flowAlias` | string  | yes      | Flow alias to bind.                                                                                                                                             |
+| `confirm`   | boolean | no       | Must be `true` without elicitation.                                                                                                                             |
 
 ## `keycloak_auth_flow_execution_add` [W]
 
@@ -49,16 +58,17 @@ Add an authenticator to a flow or sub-flow.
 | `flowAlias`  | string | yes      | Flow or nested sub-flow alias.                     |
 | `providerId` | string | yes      | From `keycloak_auth_authenticator_providers_list`. |
 
-## `keycloak_auth_flow_execution_update` [W]
+## `keycloak_auth_flow_execution_update` [D]
 
-Set an execution's requirement (`REQUIRED` / `ALTERNATIVE` / `DISABLED` /
-`CONDITIONAL` when allowed).
+Change the requirement of a step. The confirmation names the step, its flow, and
+the current and new requirement.
 
-| Parameter     | Type   | Required | Description                                      |
-| ------------- | ------ | -------- | ------------------------------------------------ |
-| `flowAlias`   | string | yes      | Flow that owns the execution.                    |
-| `executionId` | string | yes      | From `keycloak_auth_flow_executions_list`.       |
-| `requirement` | enum   | yes      | New requirement (must be in requirementChoices). |
+| Parameter     | Type    | Required | Description                                  |
+| ------------- | ------- | -------- | -------------------------------------------- |
+| `flowAlias`   | string  | yes      | Flow that owns the step.                     |
+| `executionId` | string  | yes      | From `keycloak_auth_flow_executions_list`.   |
+| `requirement` | enum    | yes      | One of the `requirementChoices` of the step. |
+| `confirm`     | boolean | no       | Must be `true` without elicitation.          |
 
 ## `keycloak_auth_flow_execution_raise_priority` / `_lower_priority` [W]
 
@@ -70,10 +80,11 @@ Reorder an execution within its flow.
 
 ## `keycloak_auth_flow_execution_delete` [D]
 
-Delete an execution. Requires confirmation (`confirm: true` or elicitation).
+Delete a step and every step it holds. The confirmation names them all.
 
 | Parameter     | Type    | Required | Description                                |
 | ------------- | ------- | -------- | ------------------------------------------ |
+| `flowAlias`   | string  | yes      | Flow that owns the step.                   |
 | `executionId` | string  | yes      | From `keycloak_auth_flow_executions_list`. |
 | `confirm`     | boolean | no       | Must be `true` without elicitation.        |
 

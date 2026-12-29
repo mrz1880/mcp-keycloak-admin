@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Authentication flow editing, contributed by
+  [@edewit](https://github.com/edewit) (#36): `keycloak_auth_flow_copy`,
+  `keycloak_auth_flow_bind`, `keycloak_auth_flow_executions_list`,
+  `keycloak_auth_authenticator_providers_list` and
+  `keycloak_auth_flow_execution_add`, `_update`, `_raise_priority`,
+  `_lower_priority` and `_delete`. Binding a flow, changing the requirement of a
+  step and deleting one ask for confirmation, since each can lock users out.
+
 ## [0.3.1] - 2026-12-29
 
 ### Changed

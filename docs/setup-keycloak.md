@@ -22,13 +22,14 @@ In the target realm:
 Open the client's **Service accounts roles** tab and assign, from the
 `realm-management` client, only the roles matching the tools you enable:
 
-| Capability        | `realm-management` roles |
-| ----------------- | ------------------------ |
-| Read users        | `view-users`             |
-| Manage users      | `manage-users`           |
-| Read clients      | `view-clients`           |
-| Read events       | `view-events`            |
-| Read realm config | `view-realm`             |
+| Capability                | `realm-management` roles |
+| ------------------------- | ------------------------ |
+| Read users                | `view-users`             |
+| Manage users              | `manage-users`           |
+| Read clients              | `view-clients`           |
+| Read events               | `view-events`            |
+| Read realm config         | `view-realm`             |
+| Edit authentication flows | `manage-realm`           |
 
 For the currently implemented user tools, `view-users` (search) and
 `manage-users` (delete) are sufficient.

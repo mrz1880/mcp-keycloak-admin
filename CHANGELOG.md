@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+Upgrade from any earlier version: this release closes a flaw that let one tool
+reach resources outside its own scope. Two behaviors change:
+
+- A `READ_ONLY` value other than `true` or `false` (such as `1` or `yes`) now
+  stops the server at startup.
+- Client secrets can no longer be revealed in `READ_ONLY` mode.
+
 ### Security
 
 - Identity provider aliases, role names and required-action aliases can no

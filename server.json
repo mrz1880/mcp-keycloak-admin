@@ -3,7 +3,7 @@
   "name": "io.github.mrz1880/mcp-keycloak-admin",
   "title": "Keycloak Admin",
   "description": "Administer Keycloak via its Admin REST API: users, roles, clients, groups, IdP, events.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "repository": {
     "url": "https://github.com/mrz1880/mcp-keycloak-admin",
     "source": "github"
@@ -13,7 +13,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "mcp-keycloak-admin",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "transport": {
         "type": "stdio"
       },

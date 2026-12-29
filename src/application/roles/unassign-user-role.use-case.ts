@@ -31,7 +31,7 @@ export class UnassignUserRoleUseCase {
       "The user immediately loses every permission granted by this role.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { removed: false, reason: "Operation not confirmed" };
+      return { removed: false, reason: operation.refusalReason() };
     }
 
     await this.roles.removeRealmRole(input.userId, role);

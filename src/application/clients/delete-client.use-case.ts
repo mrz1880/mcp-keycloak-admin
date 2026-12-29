@@ -26,7 +26,7 @@ export class DeleteClientUseCase {
         "service account). Applications using it stop working. Irreversible.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { deleted: false, reason: "Operation not confirmed" };
+      return { deleted: false, reason: operation.refusalReason() };
     }
 
     await this.clients.delete(client.uuid);

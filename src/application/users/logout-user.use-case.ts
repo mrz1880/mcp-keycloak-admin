@@ -30,7 +30,7 @@ export class LogoutUserUseCase {
       `Revokes ${String(sessions)} active session(s); the user must sign in again.`,
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { loggedOut: false, reason: "Operation not confirmed" };
+      return { loggedOut: false, reason: operation.refusalReason() };
     }
 
     await this.users.logout(input.id);

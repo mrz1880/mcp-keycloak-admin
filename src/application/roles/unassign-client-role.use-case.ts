@@ -41,7 +41,7 @@ export class UnassignClientRoleUseCase {
       "The user immediately loses the permissions granted by this client role.",
     );
     if (!(await this.confirmer.confirm(operation))) {
-      return { removed: false, reason: "Operation not confirmed" };
+      return { removed: false, reason: operation.refusalReason() };
     }
 
     await this.roles.removeClientRole(input.userId, client.uuid, role);

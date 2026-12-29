@@ -11,6 +11,11 @@ export class Username {
     return new Username(trimmed);
   }
 
+  /** Reads back a username Keycloak already holds, whatever its rules allow. */
+  static fromStored(value: string): Username {
+    return new Username(value);
+  }
+
   toString(): string {
     return this.value;
   }

@@ -11,4 +11,9 @@ export class ToolAccessPolicy {
   isBlocked(level: ToolLevel): boolean {
     return this.readOnly && level !== ToolLevel.Read;
   }
+
+  /** A revealed secret can sign in as its client, and so write. */
+  allowsRevealingSecrets(): boolean {
+    return !this.readOnly;
+  }
 }

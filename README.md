@@ -125,7 +125,7 @@ while preprod stays writable.
 
 | Variable            | Required              | Description                                                                                                                                     |
 | ------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `KEYCLOAK_BASE_URL` | yes                   | Base URL of the Keycloak server (no trailing slash).                                                                                            |
+| `KEYCLOAK_BASE_URL` | yes                   | Base URL of the Keycloak server (no trailing slash). Use `https://` for a remote server: plain `http://` triggers a warning.                    |
 | `KEYCLOAK_REALM`    | yes                   | Realm the server operates on.                                                                                                                   |
 | `AUTH_MODE`         | yes                   | `service_account` or `password`.                                                                                                                |
 | `KC_CLIENT_ID`      | if `service_account`  | Confidential client id (e.g. `mcp-admin`).                                                                                                      |

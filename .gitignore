@@ -27,3 +27,6 @@ coverage/
 
 # Tooling artifacts (Playwright MCP snapshots/screenshots)
 .playwright-mcp/
+
+# Security audit replay, holds local paths
+.cybedefend/replay/

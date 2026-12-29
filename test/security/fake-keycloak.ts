@@ -99,6 +99,9 @@ export class FakeKeycloak {
     if (kind === "groups" && action === "members") {
       return { status: 200, body: realm.users };
     }
+    if (kind === "groups") {
+      return { status: 200, body: { id, name: "staff", path: "/staff" } };
+    }
     if (kind === "identity-provider" && id === "instances") {
       const idp = realm.idps.find((candidate) => candidate.alias === action);
       return idp === undefined ? notFound : { status: 200, body: idp };

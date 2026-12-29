@@ -7,6 +7,7 @@ import type { User } from "../user/user.js";
 
 export interface GroupRepository {
   list(): Promise<Group[]>;
+  findById(id: GroupId): Promise<Group | null>;
   create(name: GroupName): Promise<void>;
   delete(id: GroupId): Promise<void>;
   addMember(groupId: GroupId, userId: UserId): Promise<void>;

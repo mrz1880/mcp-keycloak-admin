@@ -16,4 +16,8 @@ describe("Password", () => {
   it("rejects an empty password", () => {
     expect(() => Password.fromString("")).toThrow(/Password/);
   });
+
+  it("keeps the surrounding spaces the user chose", () => {
+    expect(Password.fromString(" hunter2 ").reveal()).toBe(" hunter2 ");
+  });
 });

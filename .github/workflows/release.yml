@@ -8,8 +8,7 @@ on:
 # Publishes to npm via Trusted Publishing (OIDC) — no secret needed.
 # Configured on npmjs.com: package mcp-keycloak-admin → Settings → Trusted
 # publishing → GitHub Actions, repo mrz1880/mcp-keycloak-admin, workflow
-# release.yml. Requires npm >= 11.5.1 (bundled with Node 24) and provenance is
-# generated automatically.
+# release.yml. Provenance is generated automatically.
 permissions:
   id-token: write
   # write is needed for the final step to create the GitHub Release.
@@ -19,15 +18,20 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "24"
+          persist-credentials: false
+          # The next step needs main's history, not only the tagged commit.
+          fetch-depth: 0
+      - name: Refuse a tag that is not on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Exact version: its bundled npm (11.21.3) is the one that publishes.
+          # Trusted publishing needs npm >= 11.5.1.
+          node-version: "24.24.0"
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
-      # Trusted publishing (OIDC) needs npm >= 11.5.1; the runner's bundled npm
-      # is older, so upgrade before publishing.
-      - run: npm install -g npm@latest
       - run: npm ci
       - run: npm run check
       # setup-node writes a placeholder _authToken into the userconfig .npmrc.
